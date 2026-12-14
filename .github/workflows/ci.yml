@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile all sources
+        run: python -m compileall -q fwcheck fwcheck.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: i18n base table sanity
+        run: |
+          python - <<'EOF'
+          import json
+          en = json.load(open('fwcheck/i18n/en.json'))
+          assert 'menu_1' in en and 'app_title' in en
+          print("i18n base ok:", len(en), "keys")
+          EOF
