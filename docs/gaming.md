@@ -6,7 +6,7 @@ now: plain internet, or switch your gaming/VPN service on first and
 then test. The answer is decisive, so a bad connection does not ruin
 a match or earn a disconnect penalty (Dota 2 & co.).
 
-## What it measures (~30–60 s, no root)
+## What it measures (~1–2 min, no root)
 
 - 80 sequential ping-pong DNS/UDP probes to `1.1.1.1:53` (one in
   flight, 1 s timeout each — same honest probe as the stability

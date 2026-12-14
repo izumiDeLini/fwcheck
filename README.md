@@ -42,16 +42,38 @@ config" lists are produced — say nothing about what will work for you.
 
 ## Quick start
 
+**Termux (Android)** — no root needed:
+
 ```bash
-git clone <this-repo> fwcheck
+pkg install git python
+git clone https://github.com/izumiDeLini/fwcheck.git
 cd fwcheck
-sudo python3 fwcheck.py        # Windows: run the terminal as Administrator
+python fwcheck.py
 ```
 
-Administrator/root is needed for the advanced raw-packet tests. Without
-it, fwcheck still runs the basic battery and tells you exactly which
-tests were skipped and why. (Tip: for the most complete test, run as
-admin — the raw-packet tests will be included; standard tests still
+**Linux / macOS:**
+
+```bash
+git clone https://github.com/izumiDeLini/fwcheck.git
+cd fwcheck
+python3 fwcheck.py
+```
+
+**Windows (CMD or PowerShell):**
+
+```bat
+git clone https://github.com/izumiDeLini/fwcheck.git
+cd fwcheck
+python fwcheck.py
+```
+
+If `python` is not recognised on Windows, use the Python launcher
+instead: `py fwcheck.py`. On Linux/macOS you may run it with `sudo`
+(`sudo python3 fwcheck.py`), and on Windows from a terminal opened as
+Administrator, to unlock the advanced raw-packet tests. Without
+admin/root, fwcheck still runs the basic battery and tells you exactly
+which tests were skipped and why. (Tip: for the most complete test, run
+as admin — the raw-packet tests will be included; standard tests still
 run fully.)
 
 Non-interactive use:
@@ -92,7 +114,7 @@ docs/server-mode.md.
 
 Personal → Gaming check (or `--gaming`) answers one question before
 you queue: is this connection fit for a match right now? About
-30–60 seconds of loss/jitter/p95/stall measurement on the active
+1–2 minutes of loss/jitter/p95/stall measurement on the active
 connection (plain internet, or your gaming service already on),
 ending in a decisive verdict — **READY**, **RISKY** (playable,
 expect spikes), or **DON'T QUEUE** (disconnect/penalty risk) — with

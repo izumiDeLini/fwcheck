@@ -10,11 +10,34 @@
 
 ## Run
 
+**Termux (Android)** — no root needed:
+
 ```bash
-git clone <this-repo> fwcheck
+pkg install git python
+git clone https://github.com/izumiDeLini/fwcheck.git
 cd fwcheck
-sudo python3 fwcheck.py
+python fwcheck.py
 ```
+
+**Linux / macOS:**
+
+```bash
+git clone https://github.com/izumiDeLini/fwcheck.git
+cd fwcheck
+python3 fwcheck.py
+```
+
+**Windows (CMD or PowerShell):**
+
+```bat
+git clone https://github.com/izumiDeLini/fwcheck.git
+cd fwcheck
+python fwcheck.py
+```
+
+If `python` is not recognised on Windows, use `py fwcheck.py` instead.
+On Linux/macOS `sudo python3 fwcheck.py`, and on Windows a terminal
+opened as Administrator, unlocks the advanced raw-packet tests.
 
 ## The menu
 
@@ -51,10 +74,11 @@ Settings:
 
 | # | Option | Meaning |
 |---|---|---|
-| 1 | My server | Enter your server URL once (validated with a live `/health` check, then saved to `~/.fwcheck/config.json`); it joins every scan. Empty input clears it back to the default |
-| 2 | Log folder | Where result files go from now on (example shown for your platform, e.g. `~/storage/shared/test` on Termux); the folder is created and checked writable before saving. Empty input returns to the default `~/.fwcheck` |
-| 3 | Result files | Replace the previous result files, or keep each run beside the previous ones named by date/time (`fwcheck-YYYYMMDD-HHMMSS.json`). The last-profile pointer always updates, so Last results keeps working |
-| 4 | Guide | How to set up my server: why it must answer, what it needs |
+| 1 | My server | Enter your server URL once (validated with a live `/health` check, then saved to `~/.fwcheck/config.json`); it joins every scan. Empty input clears it — scans then cover your own internet only |
+| 2 | My server on/off | Turn the saved server off to scan only your own internet (explicit `--server-url` still overrides) |
+| 3 | Log folder | Where result files go from now on (example shown for your platform, e.g. `~/storage/shared/test` on Termux); the folder is created and checked writable before saving. Empty input returns to the default `~/.fwcheck` |
+| 4 | Result files | Replace the previous result files, or keep each run beside the previous ones named by date/time (`fwcheck-YYYYMMDD-HHMMSS.json`). The last-profile pointer always updates, so Last results keeps working |
+| 5 | Guide | How to set up my server: why it must answer, what it needs |
 | 0 | Back | |
 
 Server mode (run on the server itself): egress, DNS cleanliness,
