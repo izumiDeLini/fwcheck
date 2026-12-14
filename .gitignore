@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.fwcheck/
+*.log
+!examples/sample-run.log
+fwcheck-*.json
+last-profile.json
+.env

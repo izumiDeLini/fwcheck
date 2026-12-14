@@ -1,0 +1,50 @@
+2026-12-06T21:25:04.032+01:00 [INFO] scan start groups=['dns', 'tls', 'perf', 'udp'] admin=True
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) youtube.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) instagram.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) x.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) telegram.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) example.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) wikipedia.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns system(198.19.0.1) www.google.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) youtube.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) instagram.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) x.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) telegram.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) example.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) wikipedia.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 1.1.1.1(1.1.1.1) www.google.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) youtube.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) instagram.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) x.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) telegram.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) example.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) wikipedia.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 8.8.8.8(8.8.8.8) www.google.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) youtube.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) instagram.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) x.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) telegram.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) example.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) wikipedia.org: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.033+01:00 [INFO] dns 9.9.9.9(9.9.9.9) www.google.com: ips=[] rtt=None err=PermissionError poisoned=False
+2026-12-06T21:25:04.674+01:00 [INFO] doh cloudflare: ok rtt=640.5ms answers=['172.66.147.243', '104.20.23.154']
+2026-12-06T21:25:05.227+01:00 [INFO] doh google: ok rtt=551.7ms answers=['172.66.147.243', '104.20.23.154']
+2026-12-06T21:25:05.254+01:00 [INFO] dot 1.1.1.1 (cloudflare-dns.com): FAIL SSLError
+2026-12-06T21:25:05.284+01:00 [INFO] dot 8.8.8.8 (dns.google): FAIL SSLError
+2026-12-06T21:25:05.286+01:00 [INFO] tls sni='one.one.one.one': TLS_ERROR SSLError
+2026-12-06T21:25:05.287+01:00 [INFO] tls sni='www.cloudflare.com': TLS_ERROR SSLError
+2026-12-06T21:25:05.288+01:00 [INFO] tls sni='youtube.com': TLS_ERROR SSLError
+2026-12-06T21:25:05.288+01:00 [INFO] tls sni='instagram.com': TLS_ERROR SSLError
+2026-12-06T21:25:05.289+01:00 [INFO] tls sni='x.com': TLS_ERROR SSLError
+2026-12-06T21:25:05.290+01:00 [INFO] tls sni='telegram.org': TLS_ERROR SSLError
+2026-12-06T21:25:05.290+01:00 [INFO] tls sni='nx-jxxbvovzut.example': TLS_ERROR SSLError
+2026-12-06T21:25:05.291+01:00 [INFO] tls sni=None: TLS_ERROR SSLError
+2026-12-06T21:25:05.291+01:00 [INFO] tls summary: {'allowed_ok': False, 'blocked_ok': 0, 'blocked_reset': 0, 'blocked_timeout': 0, 'random_outcome': 'tls_error', 'none_outcome': 'tls_error'}
+2026-12-06T21:25:06.422+01:00 [INFO] perf download: {'requested_bytes': 2000000, 'received_bytes': 2000000, 'complete': True, 'duration_s': 1.13, 'mbps': 14.159, 'max_gap_s': 0.08, 'stalled': False, 'per_second_bytes': [1638400, 361600], 'error': None}
+2026-12-06T21:25:06.976+01:00 [INFO] perf upload: {'sent_bytes': 300000, 'duration_s': 0.55, 'mbps': 4.364, 'error': None}
+2026-12-06T21:25:06.977+01:00 [INFO] stun stun.l.google.com(198.18.174.118): FAIL PermissionError
+2026-12-06T21:25:06.977+01:00 [INFO] stun stun.cloudflare.com(198.18.174.119): FAIL PermissionError
+2026-12-06T21:25:06.977+01:00 [INFO] quic 1.1.1.1: FAIL PermissionError
+2026-12-06T21:25:06.977+01:00 [INFO] quic 8.8.8.8: FAIL PermissionError
+2026-12-06T21:25:06.977+01:00 [INFO] udp summary: {'stun_ok': 0, 'stun_total': 2, 'quic_responded': False, 'quic_vn_confirmed': False}
+2026-12-06T21:25:06.978+01:00 [INFO] scan done mode=whitelist-or-blackout scores={'dns_health': 25, 'tls_freedom': 40, 'udp_liveness': 0, 'real_throughput': 100, 'bypass_capability': None}
