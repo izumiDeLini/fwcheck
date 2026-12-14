@@ -63,6 +63,13 @@ def _headers():
     return {"User-Agent": f"fwcheck/{__version__}"}
 
 
+def _error_name(exc):
+    # socket.timeout only became an alias of TimeoutError in Python 3.10;
+    # on 3.9 its type name is "timeout". Report one stable name.
+    name = type(exc).__name__
+    return "TimeoutError" if name == "timeout" else name
+
+
 def _mbps(nbytes, seconds):
     if not seconds:
         return None
@@ -82,9 +89,9 @@ def _fetch(base, path, log, data=None, timeout=TIMEOUT):
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read(), None
     except urllib.error.HTTPError as exc:
-        return exc.code, b"", type(exc).__name__
+        return exc.code, b"", _error_name(exc)
     except Exception as exc:  # timeout, reset, refused, DNS failure...
-        return None, b"", type(exc).__name__
+        return None, b"", _error_name(exc)
 
 
 def _json_body(body):
@@ -155,7 +162,7 @@ def _download_once(base, log, nbytes, timeout=READ_TIMEOUT):
                     bucket_start = t1
                     bucket_bytes = 0
     except Exception as exc:  # a dead flow is the measurement
-        error = type(exc).__name__
+        error = _error_name(exc)
     if bucket_bytes:
         per_second.append(bucket_bytes)
     duration = round(time.perf_counter() - started, 2)
@@ -271,7 +278,7 @@ def _post_once(base, path, nbytes, log, timeout=READ_TIMEOUT, sndbuf=None):
         obj = _json_body(raw) if status == 200 else None
         received = obj.get("received") if isinstance(obj, dict) else None
     except Exception as exc:
-        error = type(exc).__name__
+        error = _error_name(exc)
         if sent < nbytes:
             stalled_stage = "send"
         else:

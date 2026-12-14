@@ -33,6 +33,6 @@ jobs:
           python - <<'EOF'
           import json
           en = json.load(open('fwcheck/i18n/en.json'))
-          assert 'menu_1' in en and 'app_title' in en
+          assert 'main_1' in en and 'app_title' in en
           print("i18n base ok:", len(en), "keys")
           EOF
