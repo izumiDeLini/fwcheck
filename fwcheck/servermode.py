@@ -204,7 +204,7 @@ def time_hint(clock=time.time, read_file=None):
 
 def _bind_phrase(bind):
     """Exact words for measured bind states — never claim 'bindable'
-    when every port was in use or denied (field bug, edge-server-1
+    when every port was in use or denied (field bug on a real server
     2026-12-14: verdict said 'a bindable TCP port measured' while all
     results were in_use/denied)."""
     free = [p for p, s in bind.items() if s == "free"]

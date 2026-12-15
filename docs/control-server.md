@@ -1,26 +1,21 @@
 # Control server
 
-The control server is the reference host fwcheck measures against — a
-small service we run ourselves, so both ends of a measurement are
-known. When the DNS, TLS and web groups measure against third parties,
-a slow or dead third party looks exactly like a filtered network. The
-control server removes that ambiguity: if a probe fails against it,
-the failure is on the path between the user and our server.
+The control server is an optional reference host you run yourself and
+point fwcheck at (Settings → My server; none is built in), so both ends
+of a measurement are known. When the DNS, TLS and web groups measure
+against third parties, a slow or dead third party looks exactly like a
+filtered network. Your own server removes that ambiguity: if a probe
+fails against it, the failure is on the path between you and your server.
 
-It is public on purpose (like `speed.cloudflare.com`): anyone may
-measure against it. It keeps no client state and caps every response.
+It keeps no client state and caps every response.
 
-## Production instance
+## Your instance
 
-- **URL:** `https://your-server.example:8443`
-- **Host:** edge-server-1 (Lightsail, Stockholm), systemd unit
-  `fwcheck-server`
-- **Certificate:** ZeroSSL, installed at `/etc/ssl/edge/le-fullchain.crt`
-  (certificate + chain) and `/etc/ssl/edge/le.key` (private key), served
-  by the unit via Python's `ssl` module (TLS 1.2 minimum)
-- **Port:** 8443 TCP, open in the Lightsail firewall
+- **URL:** whatever you configure, e.g. `https://your-server.example:8443`
 - **Source:** `server/fwcheck-server.py` in this repo (stdlib only, no
   dependencies) — install steps in `server/README.md`
+- **TLS:** served via Python's `ssl` module (TLS 1.2 minimum) with your
+  own certificate
 
 ## Endpoints
 
@@ -38,7 +33,7 @@ filler by design, so no user data ever passes through the server.
 
 ## Deployment
 
-The unit runs `fwcheck-server.py` with the certificate and key above.
+Run `fwcheck-server.py` under systemd (or any supervisor) with your certificate and key.
 Restart it after a certificate renewal:
 
 ```

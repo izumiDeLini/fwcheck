@@ -121,9 +121,9 @@ score is `null`, never invented. Advisories fire above 5% loss
 
 ## Group: Control server (`server`)
 
-### Probes against our own reference host
-- **Sends:** to the fwcheck control server (default
-  `https://your-server.example:8443`, overridable with `--server-url`):
+### Probes against your configured server (optional)
+- **Sends:** to the server you configured in Settings → My server
+  (none is built in; `--server-url` overrides for one run):
   `GET /health` (liveness), `GET /` (reference page, expecting HTTP
   200 and the title marker), a staged download — a 200 KB step first,
   then the 2 MB step only if that lands — read with `read1` and timed
@@ -133,7 +133,7 @@ score is `null`, never invented. Advisories fire above 5% loss
   time-to-headers, time-to-first-byte, per-second bytes, and the exact
   stall point (`stalled_after_bytes`, `stalled_stage`) when a read or
   send times out (5 s threshold).
-- **Proves:** whether the path to a host *we* run is clean — the other
+- **Proves:** whether the path to a host *you* run is clean — the other
   groups measure against third parties, where a slow or dead third
   party looks exactly like a filtered network. Here both ends are
   known, so a failure is a failure on the path. A server that does not

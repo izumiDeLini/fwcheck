@@ -1,4 +1,4 @@
-"""Group: control server (measurements against our own reference host).
+"""Group: control server (measurements against your configured server).
 
 The other groups measure against third-party endpoints (public DNS,
 Cloudflare's speed host, canary sites). Those are good controls, but a

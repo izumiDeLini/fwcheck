@@ -155,7 +155,7 @@ both.)
    public resolvers, and known control endpoints (DNS comparison and
    poisoning detection, DoH/DoT reachability, an SNI reaction matrix,
    staged web connectivity, throughput/stall behaviour, UDP/QUIC
-   liveness, measurements against our own control server, and — in the
+   liveness, measurements against your own server, if you configure one (Settings → My server; none is built in), and — in the
    advanced tier — fragmentation and desync profiles).
 2. **Score** — raw results become five sub-scores and a mode label
    (`normal-filtered`, `throttled`, `whitelist-or-blackout`, …), stamped

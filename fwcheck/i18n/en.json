@@ -17,7 +17,7 @@
   "my_server_current": "My server: {url}",
   "my_server_default": "My server: (none set)",
   "my_server_invalid": "That does not look like an http(s) URL.",
-  "my_server_prompt": "Enter your server URL (https://host:8443) — empty to clear and use the default, 0 = back: ",
+  "my_server_prompt": "Enter your server URL (https://host:8443) — empty to clear (no server is built in), 0 = back: ",
   "my_server_saved": "Saved. Your server will join every scan from now on.",
   "my_server_unreachable": "The server did not answer /health ({detail}) — not saved.",
   "no_result_yet": "No scan has been run yet in this session.",
