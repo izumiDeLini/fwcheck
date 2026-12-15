@@ -8,7 +8,7 @@ Each group is a module exposing:
 a failed probe is a result, not a crash.
 """
 
-from . import dns_checks, path, perf, server, services, stability, tls_sni, udp, web_steps
+from . import dns_checks, expert, path, perf, server, services, stability, tls_sni, udp, web_steps
 
 GROUPS = {
     dns_checks.GROUP["id"]: dns_checks,
@@ -20,6 +20,7 @@ GROUPS = {
     services.GROUP["id"]: services,
     stability.GROUP["id"]: stability,
     path.GROUP["id"]: path,
+    expert.GROUP["id"]: expert,
 }
 
-ORDER = ["dns", "tls", "perf", "udp", "stability", "web", "server", "services", "path"]
+ORDER = ["dns", "tls", "perf", "udp", "stability", "web", "server", "services", "path", "expert"]

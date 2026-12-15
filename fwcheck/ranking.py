@@ -97,6 +97,19 @@ Formulas (all clamped to 0-100):
   VLESS+mKCP: UDP evidence, capped 35 — distinctive UDP shape.
   SOCKS5/HTTP proxy (plain, last resort): TCP egress fraction,
   capped 30 — no encryption/camouflage measured or claimed.
+- v0.10.0 completeness (maintainer: every protocol, honestly):
+  13 more rows -> 34. SSH tunnel (measured SSH banner in deep,
+  else TCP egress; cap 50), Snell (plain-TLS family, cap 55),
+  OpenVPN (generic UDP/TCP, identifiable handshake, cap 35),
+  MASQUE + XDrive (experimental, QUIC/UDP evidence, cap 40),
+  Mieru (app, TCP egress, cap 40), IKEv2 (STUN only, cap 30),
+  OpenConnect (TLS family, cap 55), NaiveProxy HTTP/3 and
+  V2Ray QUIC transport (QUIC evidence, cap 40), V2Ray HTTP
+  transport (TLS family, cap 50), and the emergency-only rows
+  DNS tunnel (cap 25) and ICMP tunnel (cap 20), scored from the
+  deep expert group's channel probes. Emergency/niche rows
+  (dns-tunnel, icmp-tunnel, ikev2, xdrive, masque) are deep-only:
+  they never appear in a quick ranking.
 """
 
 # Verdict words for a score.
@@ -389,6 +402,130 @@ def _plain_proxy_score(profile):
     return round(30 * frac)
 
 
+def _tcp_frac(profile):
+    results = profile.get("results", {})
+    web, server = results.get("web"), results.get("server") or {}
+    frac = None
+    sites = (web or {}).get("sites", {})
+    if sites:
+        ok = sum(1 for r in sites.values()
+                 if r.get("stages", {}).get("tcp", {}).get("outcome") == "ok")
+        frac = ok / len(sites)
+    if server.get("reachable"):
+        frac = max(frac or 0.0, 0.9)
+    return frac
+
+
+def _quic_state(profile):
+    """(any, full, stun) or None when UDP group did not run."""
+    udp = profile.get("results", {}).get("udp")
+    if not udp:
+        return None
+    summary = udp.get("summary", {})
+    quic = udp.get("quic") or {}
+    if quic:
+        answered = sum(1 for e in quic.values() if e.get("responded"))
+        return answered > 0, 0 < answered == len(quic), summary.get("stun_ok", 0)
+    any_ = bool(summary.get("quic_responded"))
+    return any_, any_, summary.get("stun_ok", 0)
+
+
+def _ssh_score(profile):
+    services = profile.get("results", {}).get("services") or {}
+    summary = services.get("summary") or {}
+    if "ssh_ok" in summary:
+        # Measured: a real SSH banner crossed (deep services group).
+        # Cap 50: banner != a working tunnel to an arbitrary host,
+        # and SSH is identifiable to DPI.
+        return 50 if summary["ssh_ok"] else 10
+    frac = _tcp_frac(profile)
+    if frac is None:
+        return None
+    return round(40 * frac)  # TCP egress only, SSH port unmeasured
+
+
+def _openvpn_score(profile):
+    state = _quic_state(profile)
+    frac = _tcp_frac(profile)
+    if state is None and frac is None:
+        return None
+    stun = state[2] if state else 0
+    # Cap 35: generic UDP/TCP only; OpenVPN's handshake is
+    # identifiable and commonly blocked outright.
+    if stun >= 2:
+        return 35
+    if stun == 1:
+        return 25
+    if frac:
+        return round(20 * frac)  # TCP mode fallback evidence
+    return 0
+
+
+def _quic_family_score(cap):
+    """MASQUE / XDrive / NaiveProxy-H3 / V2Ray-QUIC scorer factory:
+    QUIC-reply evidence only, capped, experimental where noted."""
+    def scorer(profile):
+        state = _quic_state(profile)
+        if state is None:
+            return None
+        any_, full, stun = state
+        if full and stun >= 2:
+            return cap
+        if any_ and stun >= 2:
+            return round(cap * 0.8)
+        if any_:
+            return round(cap * 0.6)
+        if stun >= 1:
+            return round(cap * 0.35)
+        return 0
+    return scorer
+
+
+def _mieru_score(profile):
+    frac = _tcp_frac(profile)
+    state = _quic_state(profile)
+    if frac is None and state is None:
+        return None
+    # Cap 40: TCP/UDP egress only; no mieru handshake measured.
+    tcp_part = 40 * (frac or 0)
+    udp_part = 30 if (state and state[2] >= 2) else 0
+    return round(max(tcp_part, udp_part))
+
+
+def _ikev2_score(profile):
+    state = _quic_state(profile)
+    if state is None:
+        return None
+    # Cap 30: STUN proves generic UDP only; IKEv2's UDP 500/4500
+    # handshake is identifiable and often blocked (deep-only row).
+    return 30 if state[2] >= 2 else (18 if state[2] == 1 else 0)
+
+
+def _dns_tunnel_score(profile):
+    expert = profile.get("results", {}).get("expert") or {}
+    probe = expert.get("dns_tunnel") or {}
+    if "ok" in probe:
+        # Cap 25: channel evidence only, emergency/slow by design.
+        return 25 if probe["ok"] else 0
+    dns = profile.get("results", {}).get("dns")
+    if not dns:
+        return None
+    return 15  # DNS resolves; tunnel-shaped queries unmeasured
+
+
+def _icmp_tunnel_score(profile):
+    expert = profile.get("results", {}).get("expert") or {}
+    probe = expert.get("icmp") or {}
+    if probe.get("ok") is None and not probe:
+        return None
+    if probe.get("ok"):
+        # Cap 20: echo replies only; payload carriage unmeasured.
+        return 20
+    if probe.get("ok") is False:
+        return 0
+    return None
+
+
 def _loss_penalty(profile, per_pct, cap):
     """Points charged for measured path loss; 0 when not measured."""
     summary = ((profile.get("results", {}).get("stability") or {})
@@ -402,7 +539,7 @@ def _loss_penalty(profile, per_pct, cap):
     return penalty
 
 
-# (id, label, scorer, note, (loss pts per loss-%, cap), core)
+# (id, label, scorer, note, (loss pts per loss-%, cap), core[, deep_only])
 # core: "xray" / "sing-box" / "both" / "app" (app-specific, neither core)
 # Order is the display order for ties.
 METHODS = [
@@ -448,27 +585,186 @@ METHODS = [
      "Xray core; distinctive UDP shape; generic-UDP evidence only; capped at 35", (0.5, 20), "xray"),
     ("plain-proxy", "SOCKS5 / HTTP proxy", _plain_proxy_score,
      "both cores; plain, no encryption/camouflage; last resort; capped at 30", (0.2, 10), "both"),
+    # --- v0.10.0 completeness rows (21 -> 34) ---
+    ("ssh-tunnel", "SSH tunnel", _ssh_score,
+     "sing-box core; SSH banner measured in deep, else TCP egress; capped at 50", (0.2, 10), "sing-box"),
+    ("snell", "Snell", _plain_tls_score(45, 55),
+     "sing-box core; TLS-family evidence; handshake not measured; capped at 55", (0.2, 10), "sing-box"),
+    ("openconnect", "OpenConnect", _plain_tls_score(40, 55),
+     "sing-box core (endpoint); TLS/DTLS, SNI exposed; capped at 55", (0.2, 10), "sing-box"),
+    ("naiveproxy-h3", "NaiveProxy (HTTP/3)", _quic_family_score(40),
+     "sing-box core (special build); QUIC evidence only; capped at 40", (0.5, 20), "sing-box"),
+    ("v2ray-quic", "VLESS/VMess + QUIC transport", _quic_family_score(40),
+     "sing-box core; QUIC evidence only; capped at 40", (0.5, 20), "sing-box"),
+    ("v2ray-http", "VLESS/VMess + HTTP transport", _plain_tls_score(35, 50),
+     "sing-box core; HTTP/2 transport, SNI exposed; capped at 50", (0.2, 10), "sing-box"),
+    ("mieru", "Mieru", _mieru_score,
+     "app-specific; encrypted, no fixed header; egress evidence only; capped at 40", (0.3, 12), "app"),
+    ("openvpn", "OpenVPN", _openvpn_score,
+     "sing-box core (endpoint); identifiable handshake; generic UDP/TCP only; capped at 35", (0.5, 20), "sing-box"),
+    # Deep-only: emergency / niche / experimental rows.
+    ("masque", "MASQUE (experimental)", _quic_family_score(40),
+     "both cores (beta/newer); QUIC evidence only; capped at 40; deep-only", (0.5, 20), "both", True),
+    ("xdrive", "XDrive (experimental)", _quic_family_score(40),
+     "Xray core (newer); VLESS-only; UDP evidence only; capped at 40; deep-only", (0.5, 20), "xray", True),
+    ("ikev2", "IKEv2", _ikev2_score,
+     "sing-box core (beta endpoint); identifiable, often blocked; capped at 30; deep-only", (0.5, 20), "sing-box", True),
+    ("dns-tunnel", "DNS tunnel (emergency)", _dns_tunnel_score,
+     "app-specific; very slow, text-only last resort; channel evidence; capped at 25; deep-only", (0.2, 10), "app", True),
+    ("icmp-tunnel", "ICMP tunnel (emergency)", _icmp_tunnel_score,
+     "app-specific; very slow last resort; echo evidence only; capped at 20; deep-only", (0.5, 20), "app", True),
 ]
 
 
-def rank_methods(profile):
+DEEP_ONLY_IDS = {m[0] for m in METHODS if len(m) > 6 and m[6]}
+
+
+def _is_deep(profile):
+    return profile.get("tier") in ("full", "deep") or bool(
+        profile.get("results", {}).get("expert"))
+
+
+def rank_methods(profile, include_deep_only=None):
     """Ranked method rows: scored first (best to worst), unmeasured last.
 
-    Each row: {id, label, score (0-100 or None), core, verdict, note}.
-    """
+    Each row: {id, label, score (0-100 or None), core, verdict, note,
+    deep_only}. Emergency/niche rows are deep-only (v0.10.0): hidden
+    from quick rankings unless include_deep_only=True."""
+    if include_deep_only is None:
+        include_deep_only = _is_deep(profile)
     rows = []
-    for mid, label, scorer, note, (per_pct, cap), core in METHODS:
+    for method in METHODS:
+        mid, label, scorer, note, (per_pct, cap), core = method[:6]
+        deep_only = len(method) > 6 and bool(method[6])
+        if deep_only and not include_deep_only:
+            continue
         score = scorer(profile)
+        penalty = _loss_penalty(profile, per_pct, cap) if score is not None else 0
         if score is not None:
-            score = _clamp(score - _loss_penalty(profile, per_pct, cap))
+            score = _clamp(score - penalty)
         rows.append({
             "id": mid, "label": label, "score": score, "core": core,
             "verdict": verdict_for(score), "note": note,
+            "deep_only": deep_only, "_loss_penalty": penalty,
+            "_raw_score": None if score is None else score + penalty,
         })
     scored = [r for r in rows if r["score"] is not None]
     unmeasured = [r for r in rows if r["score"] is None]
     scored.sort(key=lambda r: -r["score"])  # stable: ties keep METHODS order
     return scored + unmeasured
+
+
+def _evidence(profile):
+    """Measured facts behind the scores, for the expert log."""
+    results = profile.get("results", {})
+    ev = {}
+    tls_ev = _tls_evidence(profile)
+    if tls_ev is not None:
+        ev["tls_handshake_completed"] = tls_ev[0]
+        ev["sni_filtering_measured"] = tls_ev[1]
+    frac = _tcp_frac(profile)
+    if frac is not None:
+        ev["tcp_egress_fraction"] = round(frac, 3)
+    state = _quic_state(profile)
+    if state is not None:
+        ev["quic_responded"] = state[0]
+        ev["quic_all_endpoints"] = state[1]
+        ev["stun_ok"] = state[2]
+    services = (results.get("services") or {}).get("summary") or {}
+    if "ssh_ok" in services:
+        ev["ssh_banner_ok"] = services["ssh_ok"]
+    expert = results.get("expert") or {}
+    if expert:
+        staged = expert.get("staged") or {}
+        ev["staged_died_at"] = staged.get("died_at")
+        ev["staged_steps_completed"] = staged.get("steps_completed")
+        ev["suspected_packet_limit"] = staged.get("suspected_packet_limit")
+        ev["dns_tunnel_channel_ok"] = (expert.get("dns_tunnel") or {}).get("ok")
+        ev["icmp_echo_ok"] = (expert.get("icmp") or {}).get("ok")
+    summary = ((results.get("stability") or {}).get("summary") or {})
+    if summary.get("loss_pct") is not None:
+        ev["path_loss_pct"] = summary["loss_pct"]
+        ev["path_jitter_ms"] = summary.get("jitter_ms")
+    dns = results.get("dns") or {}
+    poisoned = (dns.get("canary") or {}).get("system_poisoned_domains")
+    if poisoned is not None:
+        ev["dns_poisoned_domains"] = poisoned
+    return ev
+
+
+def _cap_of(note, raw):
+    import re
+    m = re.search(r"capped at (\d+)", note)
+    if m:
+        return int(m.group(1))
+    return raw  # e.g. REALITY: formula maximum is the cap
+
+
+def method_details(profile, include_deep_only=None):
+    """Expert per-protocol log rows (v0.10.0).
+
+    Every method: status (works/partial/blocked/not measured),
+    score, raw score before loss penalty, cap applied and why
+    (the note), sub-scores (measured components), and the shared
+    evidence snapshot. Stored in the JSON profile as "methods" so
+    a specialist reading the log sees exactly what was measured,
+    what limited each score, and where connections died."""
+    ev = _evidence(profile)
+    rows = rank_methods(profile, include_deep_only=include_deep_only)
+    details = []
+    for row in rows:
+        score = row["score"]
+        if score is None:
+            status = "not measured"
+            reason = "evidence group for this method did not run"
+        elif score >= 65:
+            status, reason = "works", "measured evidence supports it"
+        elif score >= 20:
+            status = "partial"
+            reason = ("some measured evidence, limited by cap/filtering; "
+                      "see evidence + cap_reason")
+        else:
+            status = "blocked"
+            reason = "measured evidence shows this path failing"
+        details.append({
+            "id": row["id"], "label": row["label"], "core": row["core"],
+            "deep_only": row["deep_only"], "status": status,
+            "score": score, "verdict": row["verdict"],
+            "raw_score_before_loss_penalty": row["_raw_score"],
+            "loss_penalty": row["_loss_penalty"],
+            "cap": _cap_of(row["note"], row["_raw_score"]),
+            "cap_reason": row["note"],
+            "reason": reason,
+            "sub_scores": {
+                "tcp_egress": (round(100 * ev["tcp_egress_fraction"])
+                               if "tcp_egress_fraction" in ev else None),
+                "tls": (100 if ev.get("tls_handshake_completed") else
+                        0 if "tls_handshake_completed" in ev else None),
+                "udp_stun": (ev.get("stun_ok") * 50
+                             if "stun_ok" in ev else None),
+                "quic": (100 if ev.get("quic_all_endpoints") else
+                         60 if ev.get("quic_responded") else
+                         0 if "quic_responded" in ev else None),
+                "stability_loss_penalty": row["_loss_penalty"],
+            },
+            "evidence": ev,
+        })
+    return details
+
+
+def render_method_details(details):
+    """Human expert section: one block per protocol."""
+    lines = ["Expert per-protocol log", "-" * 40]
+    for d in details:
+        score = f"{d['score']}/100" if d["score"] is not None else "—"
+        lines.append(f"{d['label']} [{d['core']}]: {d['status']} {score} "
+                     f"(cap {d['cap']}, loss penalty {d['loss_penalty']})")
+        lines.append(f"  why: {d['reason']}; {d['cap_reason']}")
+        subs = ", ".join(f"{k}={v}" for k, v in d["sub_scores"].items()
+                         if v is not None)
+        if subs:
+            lines.append(f"  sub-scores: {subs}")
+    return "\n".join(lines)
 
 
 def _bar(score, width=16):

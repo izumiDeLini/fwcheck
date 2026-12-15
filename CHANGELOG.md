@@ -3,6 +3,26 @@
 All notable changes are documented here. Format: Keep a Changelog;
 versioning: Semantic Versioning.
 
+## [0.10.0] — 2026-12-15
+
+### Added
+- Ranking completeness: 21 -> 34 methods. New rows: SSH tunnel,
+  Snell, OpenConnect, NaiveProxy (HTTP/3), VLESS/VMess + QUIC
+  transport, VLESS/VMess + HTTP transport, Mieru, OpenVPN, and
+  deep-only MASQUE (experimental), XDrive (experimental), IKEv2,
+  DNS tunnel (emergency), ICMP tunnel (emergency). Every score
+  still claims only measured evidence, capped, with the cap and
+  its reason in the log.
+- Emergency/niche methods appear only in deep scans, never quick.
+- Expert per-protocol log in the JSON profile (`methods`) and the
+  deep report: status, reason/evidence, sub-scores, caps/limits
+  and why, loss penalty.
+- Deep expert diagnostics group: staged connection probe
+  (DNS -> TCP -> TLS -> first data -> body reads) recording the
+  step where a connection dies, counting application steps as a
+  lower bound on packets to surface packet-count DPI limits;
+  DNS-tunnel channel probe; ICMP echo probe.
+
 ## [Unreleased]
 
 ### Changed

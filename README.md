@@ -141,13 +141,27 @@ Best for you: VLESS + REALITY (gRPC)
 Best core for you: Xray — your top methods need Xray's XHTTP and
 VLESS encryption (mlkem); sing-box has neither and cannot run them
 ```
-(21 methods ranked in total — every current transport/protocol, each
+(34 methods ranked in total — every current transport/protocol, each
 capped by what was actually measured and tagged with its core:
 [Xray], [sing-box], [both], or [app]. The result also names the
 best core for you, derived from your top methods: Xray for
 REALITY+XHTTP / VLESS encryption, sing-box for
 Hysteria2/TUIC/ShadowTLS, either when your top method runs on
-both.)
+both. Emergency/niche rows — DNS tunnel, ICMP tunnel, IKEv2, and
+the experimental MASQUE and XDrive — appear only in deep scans,
+never in quick results.)
+
+## Expert log (deep scan)
+
+The deep scan writes a per-protocol expert log into the JSON
+profile (`methods`): for all 34 methods — status
+(works/partial/blocked/not measured), score, cap applied and why,
+sub-scores, loss penalty, and the measured evidence snapshot.
+A staged probe records where a connection dies (DNS → TCP → TLS
+handshake → first data → body reads), counting application steps
+as a lower bound on packets, so packet-count DPI limits (e.g.
+connections killed after ~6 packets) surface in the log with an
+honest label of what was counted.
 
 ## How it works
 

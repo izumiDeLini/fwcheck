@@ -76,6 +76,9 @@ def run_groups(group_ids, log_path=None, debug=False, server_url=None,
     prof["server_enabled"] = server_on
     prof["recipes"] = recipes.recommend(prof)
     prof["core"] = ranking.recommend_core(ranking.rank_methods(prof))
+    # Expert per-protocol log (v0.10.0): status/reason/caps/sub-scores
+    # for every method, deep-only rows only on deep scans.
+    prof["methods"] = ranking.method_details(prof)
     log.info(f"scan done mode={mode} scores={scores}")
     log.close()
     return prof

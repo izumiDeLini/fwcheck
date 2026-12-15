@@ -141,7 +141,7 @@ class TestAllMethodsV081(unittest.TestCase):
     def test_all_methods_present_and_capped(self):
         rows = ranking.rank_methods(self._filtered())
         by_id = {r["id"]: r for r in rows}
-        self.assertEqual(len(rows), 21)
+        self.assertEqual(len(rows), 29)  # 34 total, 5 deep-only hidden (no tier)
         self.assertEqual(rows[0]["id"], "vless-reality-grpc")
         self.assertEqual(by_id["vless-reality-grpc"]["score"], 90)
         # New rows: honest caps on a filtered profile.

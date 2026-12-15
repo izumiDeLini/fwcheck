@@ -73,6 +73,19 @@ def render_quick(profile, lang="en"):
         s = stability["summary"]
         lines.append(text(lang, "quick_stability", loss=s.get("loss_pct"),
                           jitter=s.get("jitter_ms")))
+    expert = profile["results"].get("expert")
+    if expert:
+        staged = expert.get("staged") or {}
+        lines.append(
+            "Expert staged probe: died_at={} steps_completed={} "
+            "suspected_packet_limit={} ({})".format(
+                staged.get("died_at"), staged.get("steps_completed"),
+                staged.get("suspected_packet_limit"),
+                staged.get("explanation")))
+        lines.append("Counting: " + str(staged.get("counting")))
+    if profile.get("methods"):
+        lines.append("")
+        lines.append(ranking.render_method_details(profile["methods"]))
     recipes = profile.get("recipes") or {}
     recs = recipes.get("recommendations") or []
     if recs:
@@ -201,6 +214,19 @@ def render(profile, lang="en"):
             + (", STARTTLS advertised" if s.get("smtp_starttls") else ""),
         ]
         lines.append("Services: " + "; ".join(parts))
+    expert = profile["results"].get("expert")
+    if expert:
+        staged = expert.get("staged") or {}
+        lines.append(
+            "Expert staged probe: died_at={} steps_completed={} "
+            "suspected_packet_limit={} ({})".format(
+                staged.get("died_at"), staged.get("steps_completed"),
+                staged.get("suspected_packet_limit"),
+                staged.get("explanation")))
+        lines.append("Counting: " + str(staged.get("counting")))
+    if profile.get("methods"):
+        lines.append("")
+        lines.append(ranking.render_method_details(profile["methods"]))
     recipes = profile.get("recipes")
     if recipes:
         lines.append("")

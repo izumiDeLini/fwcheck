@@ -62,7 +62,7 @@ class CoreRecommendation(unittest.TestCase):
         self.assertIn("Best core for you: Xray", text)
 
     def test_every_method_has_a_core(self):
-        for mid, _label, _scorer, _note, _loss, core in ranking.METHODS:
+        for mid, _label, _scorer, _note, _loss, core, *_rest in ranking.METHODS:
             self.assertIn(core, ("xray", "sing-box", "both", "app"), mid)
 
 

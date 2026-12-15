@@ -300,3 +300,6 @@ docs/gaming.md.
 
 
 v0.9.4 deep additions: stability 150 probes, larger capped transfers (10 MB/1 MB Cloudflare, 5 MB/1 MB control server), TLS/SNI 3 samples/name majority outcome, DNS comparison over 5 public resolvers with fastest-clean line, deep-only path group (IPv6 reachability; large-UDP fragmentation hint, inconclusive when small, not an MTU measurement). My-server toggle (Settings 2, default on): off removes control-server probes from scans.
+
+
+v0.10.0: ranking covers 34 methods (was 21); emergency/niche rows (DNS tunnel, ICMP tunnel, IKEv2, MASQUE, XDrive) are deep-only. Deep expert group: staged probe counts application steps (lower bound on packets, labelled as such) to surface packet-count DPI limits; DNS-tunnel channel probe (long-label TXT query); ICMP echo via system ping. JSON profile gains `methods`: per-protocol status/reason/evidence/sub-scores/caps.
