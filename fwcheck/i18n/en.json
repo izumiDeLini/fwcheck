@@ -24,8 +24,8 @@
   "personal_0": "Back",
   "personal_1": "Quick scan (ordinary user) — about 1 minute",
   "personal_2": "Deep scan (professional) — several minutes",
-  "personal_3": "Gaming check — ready to play?",
-  "personal_4": "Manual test — your own targets",
+  "personal_3": "My protocols — deep test of your own server endpoints",
+  "personal_4": "Gaming check — ready to play?",
   "personal_header": "Personal",
   "press_enter": "Press Enter to continue…",
   "quick_best": "Best for you",
@@ -54,7 +54,7 @@
   "quick_udp": "UDP: STUN ok={stun_ok}/{stun_total}; QUIC response={quic}",
   "score_stability": "Stability (loss/jitter)",
   "quick_stability": "Packet loss: {loss}% (jitter {jitter} ms) on the probe path",
-  "personal_5": "Last results — ranked methods & scores",
+  "personal_5": "Manual test — your own targets",
   "gaming_running": "Gaming check running (about 1-2 minutes) — testing the connection as it is right now...",
   "server_running": "Server check running — testing this machine's egress, listening ports and bindable VPN ports...",
   "manual_example": "Example: google.com, youtube.com, example.com:8443",
@@ -79,5 +79,12 @@
   "my_server_now_on": "My server is ON — scans will include control-server probes.",
   "my_server_now_off": "My server is OFF — scans run only on your own internet.",
   "scan_server_on": "Control server: on ({url})",
-  "scan_server_off": "Control server: OFF — this scan measures only your own internet."
+  "scan_server_off": "Control server: OFF — this scan measures only your own internet.",
+  "personal_6": "Last results — ranked methods & scores",
+  "myproto_example": "Paste share links or host:port+protocol, comma-separated.\nExample: grpc example.com:30131, example.com:30132+shadowsocks, vless://...\nCredentials are used for host/port/SNI only and never stored.",
+  "myproto_prompt": "Entries (empty = use saved, 0 = back): ",
+  "myproto_saved": "Saved entries: {entries}",
+  "myproto_none": "No entries yet — paste at least one link or host:port+protocol.",
+  "myproto_invalid": "Could not use: {items}",
+  "myproto_running": "My protocols deep test running — at least 12 MB upload per endpoint, this takes a while..."
 }

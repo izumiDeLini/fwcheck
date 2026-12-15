@@ -183,3 +183,20 @@ def log_dir_example(system=None, environ=None):
             user = "you"
         return rf"C:\Users\{user}\Documents\fwcheck"
     return "~/Documents/fwcheck"
+
+
+# --- my protocols entries (v0.10.1) ----------------------------------
+# Sanitized endpoints only (protocol/host/port/sni/name): share-link
+# credentials are parsed away in myprotocols.parse_entry and must
+# never be written to disk.
+
+def my_protocols(state_dir=None):
+    saved = load_config(state_dir).get("my_protocols")
+    return saved if isinstance(saved, list) else []
+
+
+def set_my_protocols(entries, state_dir=None):
+    cfg = load_config(state_dir)
+    cfg["my_protocols"] = entries
+    save_config(cfg, state_dir)
+    return entries

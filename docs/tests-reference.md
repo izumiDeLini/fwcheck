@@ -303,3 +303,13 @@ v0.9.4 deep additions: stability 150 probes, larger capped transfers (10 MB/1 MB
 
 
 v0.10.0: ranking covers 34 methods (was 21); emergency/niche rows (DNS tunnel, ICMP tunnel, IKEv2, MASQUE, XDrive) are deep-only. Deep expert group: staged probe counts application steps (lower bound on packets, labelled as such) to surface packet-count DPI limits; DNS-tunnel channel probe (long-label TXT query); ICMP echo via system ping. JSON profile gains `methods`: per-protocol status/reason/evidence/sub-scores/caps.
+
+v0.10.1: My protocols mode (Personal 3, `--my-protocols`): deep
+per-protocol test of the user's own endpoints from share links or
+host:port+protocol (credentials parsed for host/port/SNI only,
+never stored). TCP/UDP samples with latency/loss (UDP silence
+inconclusive), TLS/SNI staged probe with death step, sustained
+upload >=12 MB (real HTTP /up + /dl for control endpoints;
+sustained send to raw protocol ports, labelled not protocol
+throughput), expert log per protocol with status/reason/evidence/
+sub-scores/caps. Control-server caps raised to 16 MB up/down.

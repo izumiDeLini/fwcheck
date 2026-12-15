@@ -2,8 +2,8 @@
 
 Menu structure (design doc v0.3; Server added phase 4, v0.8.4):
     Main: 1. Personal  2. Server  3. Settings  0. Exit
-    Personal: 1. Quick scan  2. Deep scan  3. Gaming check
-              4. Manual test  5. Last results
+    Personal: 1. Quick scan  2. Deep scan  3. My protocols
+              4. Gaming check  5. Manual test  6. Last results
     Settings: 1. My server  2. My server on/off  3. Log folder
               4. Result files  5. Guide
 
@@ -19,7 +19,7 @@ import argparse
 import os
 from types import SimpleNamespace
 
-from . import config, gaming, profile as profile_mod, ranking, recipes, report, scoring, servermode, tiers, ui
+from . import config, gaming, myprotocols, profile as profile_mod, ranking, recipes, report, scoring, servermode, tiers, ui
 from .diaglog import DiagLog
 from .i18n import text
 from .tests import GROUPS, ORDER
@@ -176,6 +176,9 @@ def _show_ranking(prof=None):
         return
     print()
     print(ranking.render_ranking(ranking.rank_methods(prof)))
+    if prof.get("my_protocols"):
+        print(myprotocols.render(prof["my_protocols"]))
+        print()
     if prof.get("gaming"):
         print(gaming.verdict_line(prof["gaming"]))
     if prof.get("server_mode"):
@@ -245,13 +248,70 @@ def _server_check(log_path=None):
     return prof
 
 
+def _my_protocols_check(entries=None, log_path=None):
+    """My protocols (v0.10.1): deep per-protocol test of the user's
+    own endpoints. Entries from the prompt/CLI are saved sanitized
+    (no credentials); empty input reuses the saved ones."""
+    if entries is None:
+        saved = config.my_protocols(STATE_DIR)
+        if saved:
+            print(text(LANG, "myproto_saved", entries=", ".join(
+                f"{e.get('protocol')} {e.get('host')}:{e.get('port')}"
+                for e in saved)))
+        print(text(LANG, "myproto_example"))
+        raw = _ask(text(LANG, "myproto_prompt"), cancel_empty=False)
+        if raw:
+            entries, invalid = myprotocols.parse_entries(raw)
+            if invalid:
+                print(text(LANG, "myproto_invalid",
+                           items=", ".join(invalid)))
+            if not entries:
+                return None
+            config.set_my_protocols(
+                [{k: e.get(k) for k in ("protocol", "host", "port",
+                                        "sni", "transport", "name",
+                                        "control_url")}
+                 for e in entries], STATE_DIR)
+        else:
+            entries = [myprotocols.parse_entry(
+                f"{e.get('host')}:{e.get('port')}+{e.get('protocol')}")
+                if not e.get("control_url") else
+                myprotocols.parse_entry(e["control_url"])
+                for e in saved]
+            entries = [e for e in entries if e]
+            # Restore saved SNI/name the re-parse cannot know.
+            for entry, saved_e in zip(entries, saved):
+                entry["sni"] = saved_e.get("sni") or entry.get("sni")
+                entry["name"] = saved_e.get("name")
+                if saved_e.get("sni"):
+                    entry["tls_expected"] = True
+            if not entries:
+                print(text(LANG, "myproto_none"))
+                return None
+    print(text(LANG, "myproto_running"))
+    _start_run()
+    log = DiagLog(log_path)
+    try:
+        result = myprotocols.run(entries, log)
+    finally:
+        log.close()
+    print()
+    print(myprotocols.render(result))
+    prof = _load_last() or profile_mod.build(
+        {}, {}, "my-protocols", {"admin": is_admin()}, tier="my-protocols")
+    prof["my_protocols"] = result
+    profile_mod.touch(prof)
+    _export(prof)
+    return prof
+
+
 def _personal_menu():
     last = _load_last()
     while True:
         print()
         print(text(LANG, "personal_header"))
         print("-" * 40)
-        for n in range(1, 6):
+        for n in range(1, 7):
             print(f"  {n}) {text(LANG, f'personal_{n}')}")
         print(f"  0) {text(LANG, 'personal_0')}")
         try:
@@ -275,14 +335,18 @@ def _personal_menu():
                 _show(last)
                 _show_ranking(last)
             elif choice == "3":
-                last = _gaming_check()
+                prof = _my_protocols_check()
+                if prof is not None:
+                    last = prof
             elif choice == "4":
+                last = _gaming_check()
+            elif choice == "5":
                 prof = _manual_scan()
                 if prof is not None:
                     last = prof
                     _export(last)
                     _show(last)
-            elif choice == "5":
+            elif choice == "6":
                 _show_ranking()
             else:
                 print(text(LANG, "invalid_choice"))
@@ -416,6 +480,9 @@ def _dispatch(argv=None):
     parser = argparse.ArgumentParser(prog="fwcheck", description="Measure your own connection's firewall.")
     parser.add_argument("--quick", action="store_true", help="run the quick tier (ordinary user), no menu")
     parser.add_argument("--full", action="store_true", help="run all groups, no menu")
+    parser.add_argument("--my-protocols", nargs="*", metavar="ENTRY",
+                        help="deep test of your own endpoints: share links "
+                             "or host:port+protocol (none = saved entries)")
     parser.add_argument("--gaming", action="store_true",
                         help="gaming check only: ready / risky / don't queue")
     parser.add_argument("--server", action="store_true",
@@ -430,6 +497,45 @@ def _dispatch(argv=None):
     )
     args = parser.parse_args(argv)
 
+    if args.my_protocols is not None:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        if args.my_protocols:
+            entries, invalid = myprotocols.parse_entries(args.my_protocols)
+            if invalid:
+                print(text(LANG, "myproto_invalid",
+                           items=", ".join(invalid)))
+            if not entries:
+                print(text(LANG, "myproto_none"))
+                return 2
+            config.set_my_protocols(
+                [{k: e.get(k) for k in ("protocol", "host", "port",
+                                        "sni", "transport", "name",
+                                        "control_url")}
+                 for e in entries], STATE_DIR)
+            _my_protocols_check(entries=entries, log_path=args.log)
+        else:
+            # Reuse saved entries without prompting.
+            saved = config.my_protocols(STATE_DIR)
+            entries = []
+            for e in saved:
+                entry = (myprotocols.parse_entry(e["control_url"])
+                         if e.get("control_url") else
+                         myprotocols.parse_entry(
+                             f"{e.get('host')}:{e.get('port')}"
+                             f"+{e.get('protocol')}"))
+                if entry:
+                    entry["sni"] = e.get("sni") or entry.get("sni")
+                    entry["name"] = e.get("name")
+                    if e.get("sni"):
+                        entry["tls_expected"] = True
+                    entries.append(entry)
+            if not entries:
+                print(text(LANG, "myproto_none"))
+                return 2
+            _my_protocols_check(entries=entries, log_path=args.log)
+        if args.log:
+            print(text(LANG, "saved_log", path=args.log))
+        return 0
     if args.gaming:
         os.makedirs(STATE_DIR, exist_ok=True)
         _gaming_check(log_path=args.log)

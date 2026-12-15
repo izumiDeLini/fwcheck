@@ -110,6 +110,20 @@ is not reachable from the internet — inbound reachability needs an
 external probe and stays labelled unmeasured. See
 docs/server-mode.md.
 
+## My protocols — deep test of your own endpoints
+
+Personal → My protocols (or `--my-protocols`) sits beside Quick and
+Deep scan. Paste your own share links or `host:port+protocol`
+entries (e.g. `grpc example.com:30131`); each endpoint gets a deep
+per-protocol test: DNS, TCP/UDP reachability with latency/loss,
+TLS/SNI staged probe recording where the connection dies, and a
+sustained upload of at least 12 MB — a real HTTP upload/download
+for a control-server endpoint, otherwise a sustained send to the
+protocol port, honestly labelled *not protocol throughput* (no
+protocol handshake is performed). Link credentials are used for
+host/port/SNI only and never stored. Results carry the expert log:
+status, reason/evidence, sub-scores, cap and why.
+
 ## Gaming check — ready to play?
 
 Personal → Gaming check (or `--gaming`) answers one question before

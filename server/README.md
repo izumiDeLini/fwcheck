@@ -67,8 +67,8 @@ Restart the unit after a certificate renewal:
 |---|---|---|---|
 | `/health` | GET | `{"status": "ok", "version": "…"}` — liveness probe | — |
 | `/` | GET | Small reference page titled "fwcheck control server" | — |
-| `/dl?bytes=N` | GET | Streams `N` bytes of deterministic filler in 64 KiB chunks | `1..10 MB` |
-| `/up` | POST | Reads the body, answers `{"received": N}` | body `0..5 MB` |
+| `/dl?bytes=N` | GET | Streams `N` bytes of deterministic filler in 64 KiB chunks | `1..16 MB` |
+| `/up` | POST | Reads the body, answers `{"received": N}` | body `0..16 MB` |
 | `/tls` | GET | `{"tls_version": …, "cipher": …, "client_cert_present": …}` | — |
 
 Unknown paths answer `404 {"error": "unknown endpoint"}`; out-of-range

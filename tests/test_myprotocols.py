@@ -1,0 +1,164 @@
+"""v0.10.1: My protocols deep test of the user's own endpoints."""
+
+import base64
+import json
+import unittest
+from unittest import mock
+
+from fwcheck import config, menu, myprotocols
+from fwcheck.diaglog import DiagLog
+
+SECRET = "11111111-2222-3333-4444-555555555555"
+
+
+class TestParse(unittest.TestCase):
+    def test_vless_link_sanitized(self):
+        e = myprotocols.parse_entry(
+            f"vless://{SECRET}@example.com:30131?type=grpc"
+            "&security=reality&sni=www.amazon.com#my-grpc")
+        self.assertEqual(e["protocol"], "grpc")
+        self.assertEqual((e["host"], e["port"]), ("example.com", 30131))
+        self.assertEqual(e["sni"], "www.amazon.com")
+        self.assertTrue(e["tls_expected"])
+        self.assertNotIn(SECRET, json.dumps(e))
+
+    def test_hostport_forms(self):
+        for raw in ("grpc example.com:30131", "example.com:30131+grpc",
+                    "example.com:30131/grpc"):
+            e = myprotocols.parse_entry(raw)
+            self.assertEqual((e["protocol"], e["port"]), ("grpc", 30131))
+        e = myprotocols.parse_entry("example.com:30132+ss")
+        self.assertEqual(e["protocol"], "shadowsocks")
+        self.assertEqual(e["transport"], "both")
+
+    def test_hysteria2_udp(self):
+        e = myprotocols.parse_entry("hysteria2://pw@example.com:443#hy2")
+        self.assertEqual(e["transport"], "udp")
+        self.assertNotIn("pw@", json.dumps(e))
+
+    def test_vmess_link(self):
+        obj = {"add": "example.com", "port": "8443", "net": "ws",
+               "tls": "tls", "sni": "cdn.example.com", "ps": "vm",
+               "id": SECRET}
+        link = "vmess://" + base64.b64encode(
+            json.dumps(obj).encode()).decode()
+        e = myprotocols.parse_entry(link)
+        self.assertEqual((e["protocol"], e["port"]), ("ws", 8443))
+        self.assertNotIn(SECRET, json.dumps(e))
+
+    def test_control_url(self):
+        e = myprotocols.parse_entry("https://example.com:8443")
+        self.assertEqual(e["protocol"], "control")
+        self.assertEqual(e["control_url"], "https://example.com:8443")
+
+    def test_invalid(self):
+        entries, invalid = myprotocols.parse_entries(
+            "nonsense, example.com:notaport, grpc example.com:30131")
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(len(invalid), 2)
+
+
+def fake_evidence(**over):
+    ev = {"dns_ip": "1.2.3.4", "dns_error": None,
+          "samples": {"sent": 5, "ok": 5, "loss_pct": 0,
+                      "rtt_median_ms": 40, "jitter_ms": 2, "errors": []},
+          "upload": {"requested_bytes": myprotocols.UPLOAD_BYTES,
+                     "sent_bytes": myprotocols.UPLOAD_BYTES,
+                     "complete": True, "mbps": 20}}
+    ev.update(over)
+    return ev
+
+
+class TestScoring(unittest.TestCase):
+    def test_upload_at_least_12mb(self):
+        self.assertGreaterEqual(myprotocols.UPLOAD_BYTES, 12 * 1024 * 1024)
+
+    def test_tls_cap_75(self):
+        entry = myprotocols.parse_entry("grpc example.com:30131")
+        ev = fake_evidence(staged={"steps": [
+            {"step": "tls_handshake", "ok": True}], "died_at": None})
+        score, cap, why, sub, status, reason = \
+            myprotocols.score_entry(entry, ev)
+        self.assertEqual(cap, 75)
+        self.assertLessEqual(score, 75)
+        self.assertEqual(status, "works")
+        self.assertIn("12.0/12 MB", reason)
+
+    def test_blocked_tcp(self):
+        entry = myprotocols.parse_entry("grpc example.com:30131")
+        ev = fake_evidence(samples={"sent": 5, "ok": 0, "loss_pct": 100,
+                                    "rtt_median_ms": None,
+                                    "jitter_ms": None,
+                                    "errors": ["timeout"] * 5})
+        score, cap, why, sub, status, reason = \
+            myprotocols.score_entry(entry, ev)
+        self.assertEqual(status, "blocked")
+        self.assertLessEqual(score, 10)
+
+    def test_udp_silence_inconclusive_cap(self):
+        entry = myprotocols.parse_entry("hysteria2 example.com:443")
+        ev = fake_evidence(samples={"sent": 5, "ok": 0, "replies": 0,
+                                    "loss_pct": 100, "rtt_median_ms": None,
+                                    "jitter_ms": None, "errors": [],
+                                    "silence_inconclusive": True})
+        score, cap, why, sub, status, reason = \
+            myprotocols.score_entry(entry, ev)
+        self.assertEqual(cap, 30)
+        self.assertIn("inconclusive", why + reason)
+
+    def test_packet_limit_punished(self):
+        entry = myprotocols.parse_entry("grpc example.com:30131")
+        ev = fake_evidence(staged={
+            "steps": [{"step": "tls_handshake", "ok": True}],
+            "died_at": "app_write_3", "error": "reset",
+            "steps_completed": 5, "suspected_packet_limit": True})
+        score, *_rest, status, reason = myprotocols.score_entry(entry, ev)
+        self.assertLessEqual(score, 25)
+        self.assertIn("packet-count", reason)
+
+
+class TestRunMocked(unittest.TestCase):
+    def test_probe_entry_expert_fields_no_secret(self):
+        entry = myprotocols.parse_entry(
+            f"vless://{SECRET}@example.com:30131?type=grpc"
+            "&security=reality&sni=www.amazon.com")
+        with mock.patch.object(myprotocols, "_resolve",
+                               return_value=("1.2.3.4", None)), \
+             mock.patch.object(myprotocols, "tcp_samples",
+                               return_value=fake_evidence()["samples"]), \
+             mock.patch.object(myprotocols, "tls_staged", return_value={
+                 "steps": [{"step": "tls_handshake", "ok": True}],
+                 "died_at": None, "steps_completed": 14}), \
+             mock.patch.object(myprotocols, "sustained_upload_tcp",
+                               return_value=fake_evidence()["upload"]), \
+             mock.patch.object(myprotocols, "opportunistic_download",
+                               return_value={"received_bytes": 0}):
+            result = myprotocols.run([entry], DiagLog(None))
+        row = result["results"][0]
+        for key in ("status", "score", "cap", "cap_reason", "reason",
+                    "sub_scores", "evidence"):
+            self.assertIn(key, row)
+        self.assertNotIn(SECRET, json.dumps(result))
+        self.assertIn("My protocols", myprotocols.render(result))
+
+    def test_config_roundtrip_sanitized(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            entries = [{"protocol": "grpc", "host": "example.com",
+                        "port": 30131, "sni": "www.amazon.com"}]
+            config.set_my_protocols(entries, td)
+            self.assertEqual(config.my_protocols(td), entries)
+
+    def test_menu_and_cli_wired(self):
+        from fwcheck.i18n import text
+        self.assertIn("My protocols", text("en", "personal_3"))
+        self.assertIn("Last results", text("en", "personal_6"))
+        # CLI with no saved entries: clean error, no traceback.
+        import tempfile
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch.object(menu, "STATE_DIR", td):
+            self.assertEqual(menu.main(["--my-protocols"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

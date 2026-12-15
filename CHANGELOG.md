@@ -3,6 +3,25 @@
 All notable changes are documented here. Format: Keep a Changelog;
 versioning: Semantic Versioning.
 
+## [0.10.1] — 2026-12-15
+
+### Added
+- My protocols mode beside Quick/Deep scan (Personal 3,
+  `--my-protocols`): the user adds their own server endpoints
+  (share links or host:port+protocol) and each gets a deep
+  comprehensive test — DNS, TCP/UDP reachability with
+  latency/loss, TLS/SNI staged probe recording where the
+  connection dies, sustained upload of at least 12 MB (real HTTP
+  upload/download for a control-server endpoint; sustained send
+  to raw protocol ports, honestly labelled not protocol
+  throughput), download where supported, and an expert log per
+  protocol (status, reason/evidence, sub-scores, caps and why).
+  Link credentials are parsed for host/port/SNI only and never
+  stored; sanitized entries are saved for reuse. Gaming/Manual/
+  Last results renumbered to 4/5/6.
+- Control server 0.3.1: upload/download caps raised to 16 MB so
+  the >=12 MB My-protocols transfer fits.
+
 ## [0.10.0] — 2026-12-15
 
 ### Added

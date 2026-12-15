@@ -8,8 +8,8 @@ caps every response and keeps no client state.
 Endpoints (all under https://your-server.example:8443):
   GET  /health          {"status": "ok", "version": ...} — liveness probe
   GET  /                small reference page — "does a real page load?"
-  GET  /dl?bytes=N      stream N bytes in 64 KiB chunks (max 10 MB)
-  POST /up              read the body, return {"received": N} (max 5 MB)
+  GET  /dl?bytes=N      stream N bytes in 64 KiB chunks (max 16 MB)
+  POST /up              read the body, return {"received": N} (max 16 MB)
   GET  /tls             {"tls_version": ..., "cipher": ..., "cert_not_after": ...}
 
 
@@ -31,9 +31,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "0.3.0"
-MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+VERSION = "0.3.1"
+MAX_DOWNLOAD_BYTES = 16 * 1024 * 1024
+MAX_UPLOAD_BYTES = 16 * 1024 * 1024
 CHUNK = 64 * 1024
 PAYLOAD = b"f" * CHUNK  # deterministic filler; content is never interpreted
 

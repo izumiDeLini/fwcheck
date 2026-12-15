@@ -906,7 +906,7 @@ class TestRankingAfterScan(unittest.TestCase):
         prof = _filtered_profile()
         with mock.patch.object(menu, "_load_last", return_value=prof), \
                 mock.patch.object(menu, "_pause"), \
-                mock.patch("builtins.input", side_effect=["5", "0"]), \
+                mock.patch("builtins.input", side_effect=["6", "0"]), \
                 io.StringIO() as buf, redirect_stdout(buf):
             menu._personal_menu()
             out = buf.getvalue()
