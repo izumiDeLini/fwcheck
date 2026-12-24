@@ -195,8 +195,12 @@ def render(profile, lang="en"):
     if path:
         v6 = path.get("ipv6") or {}
         lu = path.get("large_udp") or {}
+        reachable = v6.get("reachable")
+        if reachable is None and v6.get("available"):
+            reachable = bool(v6.get("udp_dns_ok") or v6.get("tcp_ok"))
         lines.append(
-            f"IPv6: available={v6.get('available')} udp_dns={v6.get('udp_dns_ok')} "
+            f"IPv6: os_support={v6.get('os_support', v6.get('available'))} "
+            f"reachable={reachable} udp_dns={v6.get('udp_dns_ok')} "
             f"tcp={v6.get('tcp_ok')}; large UDP hint: {lu.get('hint')} "
             f"(reply {lu.get('reply_bytes')} B, not an MTU measurement)")
     dns_c = (profile["results"].get("dns") or {}).get("fastest_clean_resolver")

@@ -30,7 +30,8 @@ def _query(qid, qtype=1, edns=False):
 
 def ipv6_check(log, sock_factory=None, connect=None):
     if not socket.has_ipv6:
-        return {"available": False, "udp_dns_ok": None, "tcp_ok": None,
+        return {"available": False, "os_support": False, "reachable": None,
+                "udp_dns_ok": None, "tcp_ok": None,
                 "note": "OS reports no IPv6 — not measured"}
     udp_ok, tcp_ok = False, False
     factory = sock_factory or (lambda: socket.socket(socket.AF_INET6, socket.SOCK_DGRAM))
@@ -51,7 +52,13 @@ def ipv6_check(log, sock_factory=None, connect=None):
         tcp_ok = True
     except OSError as exc:
         log.info(f"ipv6 tcp: FAIL {type(exc).__name__}")
-    return {"available": True, "udp_dns_ok": udp_ok, "tcp_ok": tcp_ok,
+    # "available" only ever meant the OS has IPv6 sockets; on a
+    # network with no IPv6 service that read as "IPv6 works" while
+    # every probe failed (field report 2026-12-24). reachable is
+    # the measured fact; available stays for old profiles.
+    return {"available": True, "os_support": True,
+            "reachable": bool(udp_ok or tcp_ok),
+            "udp_dns_ok": udp_ok, "tcp_ok": tcp_ok,
             "target": V6_DNS[0]}
 
 

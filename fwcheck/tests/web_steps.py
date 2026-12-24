@@ -91,6 +91,18 @@ def classify(stages):
     if stages["tcp"]["outcome"] != "ok":
         return "blocked_at_tcp"
     if stages["tls"]["outcome"] != "ok":
+        # A missing local trust anchor is this machine's certificate
+        # store, not the firewall: the handshake reached a real
+        # certificate Python could not chain locally (field report
+        # 2026-12-24, example.com on Windows). Inconclusive, never
+        # counted as blocked. Other certificate failures (expired,
+        # wrong host, self-signed) can be interception and stay
+        # blocked_at_tls.
+        tls = stages["tls"]
+        if (tls.get("error") == "SSLCertVerificationError"
+                and "unable to get local issuer certificate"
+                in (tls.get("detail") or "")):
+            return "inconclusive_local_cert"
         return "blocked_at_tls"
     http = stages["http"]
     if http["outcome"] != "ok":
@@ -224,7 +236,9 @@ def run(ctx):
         by_verdict[result["verdict"]] = by_verdict.get(result["verdict"], 0) + 1
     summary = {
         "reachable": by_verdict.get("reachable", 0),
-        "blocked": {k: v for k, v in by_verdict.items() if k != "reachable"},
+        "blocked": {k: v for k, v in by_verdict.items()
+                    if k not in ("reachable", "inconclusive_local_cert")},
+        "inconclusive": by_verdict.get("inconclusive_local_cert", 0),
         "control_reachable": sum(
             1 for h in CANARY_CONTROL
             if h in sites and sites[h]["verdict"] == "reachable"

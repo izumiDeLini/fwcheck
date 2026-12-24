@@ -12,7 +12,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fwcheck import i18n, profile, recipes, report, scoring
-from fwcheck.tests import dns_checks, server, udp, web_steps
+from fwcheck.tests import dns_checks, path as path_checks, server, udp, web_steps
 
 
 def _fake_packet(ips):
@@ -367,10 +367,50 @@ class TestWebSteps(unittest.TestCase):
             "blocked_at_http",
         )
 
+    def test_local_cert_store_gap_is_inconclusive_not_blocked(self):
+        # Field report 2026-12-24: example.com on Windows failed with
+        # "unable to get local issuer certificate" — Python's local
+        # trust store, not the firewall. It must not count as blocked.
+        stages = self._stages(tls="tls_error")
+        stages["tls"].update(
+            error="SSLCertVerificationError",
+            detail="[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify "
+                   "failed: unable to get local issuer certificate")
+        self.assertEqual(web_steps.classify(stages),
+                         "inconclusive_local_cert")
+        # Other certificate failures can be interception: still blocked.
+        stages["tls"]["detail"] = "certificate has expired"
+        self.assertEqual(web_steps.classify(stages), "blocked_at_tls")
+
     def test_server_answer_counts_as_reachable(self):
         # A 404/500 is the server answering: the path works.
         self.assertEqual(web_steps.classify(self._stages(status=404)), "reachable")
         self.assertEqual(web_steps.classify(self._stages(status=301)), "reachable")
+
+    def test_ipv6_os_support_is_not_reachability(self):
+        # Field report 2026-12-24: OS had IPv6 sockets but the network
+        # had no IPv6 service; "available=True" read as "IPv6 works".
+        class DeadSock:
+            def settimeout(self, _t):
+                pass
+
+            def sendto(self, _data, _addr):
+                raise OSError("network unreachable")
+
+            def close(self):
+                pass
+
+        def dead_connect(_addr, _timeout):
+            raise OSError("network unreachable")
+
+        import logging
+        result = path_checks.ipv6_check(
+            logging.getLogger("test"), sock_factory=DeadSock,
+            connect=dead_connect)
+        if result["os_support"]:
+            self.assertFalse(result["reachable"])
+            self.assertFalse(result["udp_dns_ok"])
+            self.assertFalse(result["tcp_ok"])
 
     def test_status_parsing(self):
         self.assertEqual(web_steps._parse_status(b"HTTP/1.1 200 OK\r\n\r\n"), 200)
