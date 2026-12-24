@@ -161,7 +161,13 @@ def _parse_link(raw):
         parsed = urllib.parse.urlparse(raw)
         if not parsed.hostname:
             return None
-        return _entry("wireguard", parsed.hostname, parsed.port or 51820)
+        params = dict(urllib.parse.parse_qsl(parsed.query))
+        protocol = ("amneziawg" if params.get("enable_amnezia") == "true"
+                    else "wireguard")
+        name = (urllib.parse.unquote(parsed.fragment)
+                if parsed.fragment else None)
+        return _entry(protocol, parsed.hostname, parsed.port or 51820,
+                      name=name)
     protocol = LINK_SCHEMES.get(scheme)
     if not protocol:
         return None
@@ -237,9 +243,12 @@ def parse_entries(text):
     if isinstance(text, (list, tuple)):
         parts = list(text)
     else:
-        parts = [p for p in re.split(r"[,\n;]+", text or "") if p.strip()]
-        # Links contain no spaces, so a space-separated run of
-        # links also splits cleanly:
+        # Split on commas/semicolons/newlines only where a new
+        # link begins: config links can contain commas inside
+        # JSON params (xmux), and splitting there corrupts them.
+        parts = [p for p in re.split(
+            r"[,;\n]+(?=\s*[a-zA-Z][a-zA-Z0-9+.-]*://)", text or "")
+            if p.strip()]
         if len(parts) == 1 and parts[0].count("://") > 1:
             parts = parts[0].split()
     entries, invalid = [], []

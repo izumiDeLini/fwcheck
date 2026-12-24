@@ -61,6 +61,26 @@ class TestParse(unittest.TestCase):
         self.assertEqual((e["protocol"], e["port"]), ("ws", 8443))
         self.assertNotIn(SECRET, json.dumps(e))
 
+    def test_wg_host_form_amnezia(self):
+        # Throne: wg://host:port?private_key=...&enable_amnezia=true
+        e = myprotocols.parse_entry(
+            "wg://example.com:30133?private_key=SECRETKEY"
+            "&enable_amnezia=true&jc=5#AmneziaWG")
+        self.assertEqual(e["protocol"], "amneziawg")
+        self.assertEqual((e["host"], e["port"]), ("example.com", 30133))
+        self.assertNotIn("SECRETKEY", json.dumps(e))
+
+    def test_commas_inside_link_params(self):
+        link = ("vless://u@example.com:30130?type=xhttp"
+                "&security=reality&sni=www.amazon.com"
+                "&xmux=%7B%22maxConcurrency%22:%2216-32%22,"
+                "%22maxConnections%22:%220%22%7D#xhttp")
+        entries, invalid = myprotocols.parse_entries(
+            link + ", ss://pw@example.com:30132#ss")
+        self.assertEqual(len(entries), 2)
+        self.assertEqual(invalid, [])
+        self.assertEqual(entries[0]["protocol"], "xhttp")
+
     def test_control_url(self):
         e = myprotocols.parse_entry("https://example.com:8443")
         self.assertEqual(e["protocol"], "control")
@@ -68,7 +88,7 @@ class TestParse(unittest.TestCase):
 
     def test_invalid(self):
         entries, invalid = myprotocols.parse_entries(
-            "nonsense, example.com:30131, vless://u@example.com:30131?type=grpc&security=reality&sni=www.amazon.com")
+            "nonsense, foo://bar, vless://u@example.com:30131?type=grpc&security=reality&sni=www.amazon.com")
         self.assertEqual(len(entries), 1)
         self.assertEqual(len(invalid), 2)
 
