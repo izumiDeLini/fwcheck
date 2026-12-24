@@ -113,8 +113,11 @@ docs/server-mode.md.
 ## My protocols — deep test of your own endpoints
 
 Personal → My protocols (or `--my-protocols`) sits beside Quick and
-Deep scan. Paste your own config share links (links only)
-entries (e.g. `grpc example.com:30131`); each endpoint gets a deep
+Deep scan. Paste your own config share links — links only
+(`vless://…`, `ss://…`, `hysteria2://…`, `vpn://…` AmneziaWG, or a
+control-server URL `https://host:8443`); a typed `host:port` is
+refused because it carries no SNI, so its TLS probe would fail for
+a reason that says nothing about the server. Each endpoint gets a deep
 per-protocol test: DNS, TCP/UDP reachability with latency/loss,
 TLS/SNI staged probe recording where the connection dies, and a
 sustained upload of at least 12 MB — a real HTTP upload/download
