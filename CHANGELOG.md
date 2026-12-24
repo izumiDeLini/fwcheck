@@ -3,7 +3,7 @@
 All notable changes are documented here. Format: Keep a Changelog;
 versioning: Semantic Versioning.
 
-## [Unreleased]
+## [0.10.3] — 2026-12-24
 
 ### Fixed
 - Merged profile sections (My protocols, Gaming check, Server
