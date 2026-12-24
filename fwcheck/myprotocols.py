@@ -31,6 +31,7 @@ say what was not, and secrets never enter the profile or config.
 """
 
 import base64
+import datetime
 import json
 import re
 import socket
@@ -699,6 +700,8 @@ def run(entries, log, upload_bytes=UPLOAD_BYTES,
                for e in entries]
     results.sort(key=lambda r: -r["score"])
     return {
+        "tested_at": datetime.datetime.now().astimezone()
+                     .isoformat(timespec="seconds"),
         "entries": [{k: e.get(k) for k in
                      ("protocol", "host", "port", "sni", "transport",
                       "name", "control_url")} for e in entries],

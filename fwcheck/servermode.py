@@ -16,6 +16,7 @@ needs an external probe; the report labels it unmeasured instead of
 claiming it. Same for egress: measured to the named endpoints.
 """
 
+import datetime
 import os
 import socket
 import time
@@ -260,6 +261,8 @@ def verdict(result):
 def run(log):
     """Run server mode; return the profile 'server_mode' section."""
     result = {
+        "tested_at": datetime.datetime.now().astimezone()
+                     .isoformat(timespec="seconds"),
         "egress_tcp": egress_tcp(log),
         "listening": listening_ports(),
         "bind_tcp": bind_test(BIND_TCP_PORTS, "tcp"),

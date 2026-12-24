@@ -31,6 +31,7 @@ server itself. A good verdict means your connection is fit; the game
 server can still be far or busy. The output says so.
 """
 
+import datetime
 import socket
 import time
 
@@ -150,6 +151,8 @@ def run(log):
     second_series = stability.probe_series(SECOND_COUNT, log, target=SECOND_TARGET)
     second = metrics_from_series(second_series)
     result = {
+        "tested_at": datetime.datetime.now().astimezone()
+                     .isoformat(timespec="seconds"),
         "target": f"{stability.TARGET[0]}:{stability.TARGET[1]}/udp",
         "metrics": m,
         "second_target": f"{SECOND_TARGET[0]}:{SECOND_TARGET[1]}/udp",

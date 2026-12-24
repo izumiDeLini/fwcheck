@@ -5,6 +5,12 @@ versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+- Merged profile sections (My protocols, Gaming check, Server
+  mode) now carry their own `tested_at` timestamp, so a section
+  added later no longer appears to date from the original scan's
+  `created_at` (the profile's `updated_at` already refreshed).
+
 ### Changed
 - My protocols is link-only: paste config share links (or a
   control-server URL). Typed host:port entries are refused and

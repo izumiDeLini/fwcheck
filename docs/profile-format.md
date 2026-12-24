@@ -51,6 +51,8 @@ to share with a service operator or a researcher.
 - **Merges refresh the stamp.** When a later check (gaming) merges
   into an existing profile, `tool.version` is refreshed and
   `updated_at` added; `created_at` stays the original scan time.
+  Each merged section (`gaming`, `my_protocols`, `server_mode`)
+  also carries its own `tested_at`, the moment that check ran.
 - **`tier` names the depth** that produced the profile: `"quick"`,
   `"full"` or `"manual"`. A quick or manual profile is partial by
   design — groups that did not run stay `null`, and the web results of

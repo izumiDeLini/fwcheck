@@ -16,7 +16,7 @@ def build(results, scores, mode, meta_extra=None, tier=None):
     profile = {
         "schema": PROFILE_SCHEMA,
         "tool": {"name": "fwcheck", "version": __version__},
-        "created_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "created_at": now_iso(),
         "environment": {
             "os": platform.system(),
             "os_release": platform.release(),
@@ -37,6 +37,10 @@ def build(results, scores, mode, meta_extra=None, tier=None):
     return profile
 
 
+def now_iso():
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
 def touch(profile):
     """Refresh version stamp after merging into an existing profile.
 
@@ -48,7 +52,7 @@ def touch(profile):
     """
     profile.setdefault("tool", {"name": "fwcheck"})
     profile["tool"]["version"] = __version__
-    profile["updated_at"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    profile["updated_at"] = now_iso()
     return profile
 
 
