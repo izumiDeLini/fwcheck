@@ -279,10 +279,11 @@ def _my_protocols_check(entries=None, log_path=None):
     (no credentials); empty input reuses the saved ones."""
     if entries is None:
         saved = config.my_protocols(STATE_DIR)
-        if saved:
+        link_saved = _saved_link_entries(saved)
+        if link_saved:
             print(text(LANG, "myproto_saved", entries=", ".join(
                 f"{e.get('protocol')} {e.get('host')}:{e.get('port')}"
-                for e in saved)))
+                for e in link_saved)))
         print(text(LANG, "myproto_example"))
         raw = _ask(text(LANG, "myproto_prompt"), cancel_empty=False)
         if raw:
