@@ -3,6 +3,24 @@
 All notable changes are documented here. Format: Keep a Changelog;
 versioning: Semantic Versioning.
 
+## [0.10.2] — 2026-12-24
+
+### Fixed
+- Ranking table bars stay aligned for the longest method labels
+  (column width now follows the longest label).
+- A missing local certificate trust anchor ("unable to get local
+  issuer certificate") is reported as inconclusive, not blocked:
+  it is the local machine's certificate store, not the firewall.
+  Other certificate failures still count as blocked at TLS.
+- IPv6 reporting separates OS support from measured reachability,
+  so a network with no IPv6 service no longer reads as "IPv6
+  available" while every probe fails.
+
+Field-verified 2026-12-24 on a direct connection from Iran:
+REALITY transports ranked first (90), DNS poisoned on every
+resolver with DoH/DoT unreachable, SNI filtering resetting blocked
+names, UDP alive with zero loss.
+
 ## [0.10.1] — 2026-12-15
 
 ### Added
