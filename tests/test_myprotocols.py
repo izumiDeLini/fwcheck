@@ -41,6 +41,10 @@ class TestParse(unittest.TestCase):
         self.assertEqual(e["transport"], "udp")
         self.assertNotIn("SECRETKEY", json.dumps(e))
         self.assertNotIn("PEERKEY", json.dumps(e))
+        # Throne exports the same conf as wg://
+        e2 = myprotocols.parse_entry("wg://" + link.split("://", 1)[1])
+        self.assertEqual((e2["protocol"], e2["port"]),
+                         ("amneziawg", 30133))
 
     def test_hysteria2_udp(self):
         e = myprotocols.parse_entry("hysteria2://pw@example.com:443#hy2")

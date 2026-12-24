@@ -114,7 +114,7 @@ docs/server-mode.md.
 
 Personal → My protocols (or `--my-protocols`) sits beside Quick and
 Deep scan. Paste your own config share links — links only
-(`vless://…`, `ss://…`, `hysteria2://…`, `vpn://…` AmneziaWG, or a
+(`vless://…`, `ss://…`, `hysteria2://…`, `wg://…` AmneziaWG, or a
 control-server URL `https://host:8443`); a typed `host:port` is
 refused because it carries no SNI, so its TLS probe would fail for
 a reason that says nothing about the server. Each endpoint gets a deep

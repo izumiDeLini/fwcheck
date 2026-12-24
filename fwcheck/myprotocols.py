@@ -148,8 +148,15 @@ def _parse_link(raw):
                       control_url=base)
     if scheme == "vmess":
         return _parse_vmess(raw)
-    if scheme in ("vpn", "awg", "amneziawg"):
-        return _parse_awg(raw)
+    if scheme in ("vpn", "awg", "amneziawg", "wg"):
+        # Throne exports AmneziaWG as wg://<base64 conf>; Amnezia
+        # itself uses vpn://. A plain wg://host:port falls through
+        # to the WireGuard host parse below.
+        entry = _parse_awg(raw)
+        if entry:
+            return entry
+        if scheme != "wg":
+            return None
     if scheme in ("wireguard", "wg"):
         parsed = urllib.parse.urlparse(raw)
         if not parsed.hostname:

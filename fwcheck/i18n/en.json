@@ -81,7 +81,7 @@
   "scan_server_on": "Control server: on ({url})",
   "scan_server_off": "Control server: OFF — this scan measures only your own internet.",
   "personal_6": "Last results — ranked methods & scores",
-  "myproto_example": "Paste your config links, comma-separated (vless://, ss://, hysteria2://, vpn:// AmneziaWG, ...), or a control-server URL (https://host:8443).\nLinks only: a typed host:port carries no SNI, so its TLS test would fail for no real reason.\nCredentials are used for host/port/SNI only and never stored.",
+  "myproto_example": "Paste your config links, comma-separated (vless://, ss://, hysteria2://, wg:// AmneziaWG, ...), or a control-server URL (https://host:8443).\nLinks only: a typed host:port carries no SNI, so its TLS test would fail for no real reason.\nCredentials are used for host/port/SNI only and never stored.",
   "myproto_prompt": "Entries (empty = use saved, 0 = back): ",
   "myproto_saved": "Saved entries: {entries}",
   "myproto_none": "No entries yet — paste at least one config link.",
