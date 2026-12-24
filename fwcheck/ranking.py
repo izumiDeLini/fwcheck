@@ -777,12 +777,16 @@ def _bar(score, width=16):
 def render_ranking(rows):
     """The monitoring view: block bars, scores, verdicts."""
     lines = ["Connection methods — ranked by your last test", ""]
+    # Column width follows the longest label: a fixed width let the two
+    # longest method names ("VLESS/VMess + HTTP/QUIC transport") push
+    # their bars out of alignment (field report 2026-12-24).
+    label_width = max((len(row["label"]) for row in rows), default=26)
     for row in rows:
         score = row["score"]
         pct = f"{score}%" if score is not None else "—"
         tag = _CORE_TAG.get(row.get("core", "both"), "[both]")
         lines.append(
-            f"  {row['label']:<26} {tag:<10} [{_bar(score)}] {pct:>4}  {row['verdict']}"
+            f"  {row['label']:<{label_width}} {tag:<10} [{_bar(score)}] {pct:>4}  {row['verdict']}"
         )
     best = next((r for r in rows if r["score"] is not None), None)
     if best:

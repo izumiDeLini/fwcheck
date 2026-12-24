@@ -215,6 +215,14 @@ class TestRanking(unittest.TestCase):
         self.assertIn("Best for you: VLESS + REALITY (gRPC)", text)
         self.assertIn("90%", text)
 
+    def test_render_bars_stay_aligned_for_long_labels(self):
+        # Field report 2026-12-24: the two longest labels overflowed
+        # the fixed 26-char column and their bars shifted right.
+        text = ranking.render_ranking(ranking.rank_methods(_filtered_profile()))
+        bar_columns = {line.index("[█") if "[█" in line else line.index("[░")
+                       for line in text.splitlines() if "%" in line}
+        self.assertEqual(len(bar_columns), 1)
+
     def test_partial_quic_scores_below_full(self):
         prof = _filtered_profile()
         rows = ranking.rank_methods(prof)
