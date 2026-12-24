@@ -306,7 +306,7 @@ v0.10.0: ranking covers 34 methods (was 21); emergency/niche rows (DNS tunnel, I
 
 v0.10.1: My protocols mode (Personal 3, `--my-protocols`): deep
 per-protocol test of the user's own endpoints from share links or
-host:port+protocol (credentials parsed for host/port/SNI only,
+config links only (credentials parsed for host/port/SNI only,
 never stored). TCP/UDP samples with latency/loss (UDP silence
 inconclusive), TLS/SNI staged probe with death step, sustained
 upload >=12 MB (real HTTP /up + /dl for control endpoints;

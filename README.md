@@ -113,7 +113,7 @@ docs/server-mode.md.
 ## My protocols — deep test of your own endpoints
 
 Personal → My protocols (or `--my-protocols`) sits beside Quick and
-Deep scan. Paste your own share links or `host:port+protocol`
+Deep scan. Paste your own config share links (links only)
 entries (e.g. `grpc example.com:30131`); each endpoint gets a deep
 per-protocol test: DNS, TCP/UDP reachability with latency/loss,
 TLS/SNI staged probe recording where the connection dies, and a

@@ -248,6 +248,31 @@ def _server_check(log_path=None):
     return prof
 
 
+def _saved_link_entries(saved):
+    """Saved entries back into test entries, link-derived only.
+
+    Entries saved before link-only mode (typed host:port, no
+    from_link marker) are dropped: they carry no SNI and their
+    TLS probe failure says nothing about the server."""
+    entries = []
+    for e in saved or []:
+        if not e.get("from_link"):
+            continue
+        protocol = myprotocols.normalize_protocol(e.get("protocol"))
+        if not protocol or not e.get("host") or not e.get("port"):
+            continue
+        entry = myprotocols._entry(
+            protocol, e["host"], e["port"], sni=e.get("sni"),
+            name=e.get("name"), control_url=e.get("control_url"))
+        if e.get("transport") in ("tcp", "udp", "both"):
+            entry["transport"] = e["transport"]
+        if e.get("tls_expected") is not None:
+            entry["tls_expected"] = bool(e["tls_expected"])
+        entries.append(entry)
+    return entries
+
+
+
 def _my_protocols_check(entries=None, log_path=None):
     """My protocols (v0.10.1): deep per-protocol test of the user's
     own endpoints. Entries from the prompt/CLI are saved sanitized
@@ -270,21 +295,11 @@ def _my_protocols_check(entries=None, log_path=None):
             config.set_my_protocols(
                 [{k: e.get(k) for k in ("protocol", "host", "port",
                                         "sni", "transport", "name",
-                                        "control_url")}
+                                        "control_url", "from_link",
+                                        "tls_expected")}
                  for e in entries], STATE_DIR)
         else:
-            entries = [myprotocols.parse_entry(
-                f"{e.get('host')}:{e.get('port')}+{e.get('protocol')}")
-                if not e.get("control_url") else
-                myprotocols.parse_entry(e["control_url"])
-                for e in saved]
-            entries = [e for e in entries if e]
-            # Restore saved SNI/name the re-parse cannot know.
-            for entry, saved_e in zip(entries, saved):
-                entry["sni"] = saved_e.get("sni") or entry.get("sni")
-                entry["name"] = saved_e.get("name")
-                if saved_e.get("sni"):
-                    entry["tls_expected"] = True
+            entries = _saved_link_entries(saved)
             if not entries:
                 print(text(LANG, "myproto_none"))
                 return None
@@ -481,8 +496,8 @@ def _dispatch(argv=None):
     parser.add_argument("--quick", action="store_true", help="run the quick tier (ordinary user), no menu")
     parser.add_argument("--full", action="store_true", help="run all groups, no menu")
     parser.add_argument("--my-protocols", nargs="*", metavar="ENTRY",
-                        help="deep test of your own endpoints: share links "
-                             "or host:port+protocol (none = saved entries)")
+                        help="deep test of your own endpoints: config share links "
+                             "only (none = saved entries)")
     parser.add_argument("--gaming", action="store_true",
                         help="gaming check only: ready / risky / don't queue")
     parser.add_argument("--server", action="store_true",
@@ -510,25 +525,14 @@ def _dispatch(argv=None):
             config.set_my_protocols(
                 [{k: e.get(k) for k in ("protocol", "host", "port",
                                         "sni", "transport", "name",
-                                        "control_url")}
+                                        "control_url", "from_link",
+                                        "tls_expected")}
                  for e in entries], STATE_DIR)
             _my_protocols_check(entries=entries, log_path=args.log)
         else:
             # Reuse saved entries without prompting.
             saved = config.my_protocols(STATE_DIR)
-            entries = []
-            for e in saved:
-                entry = (myprotocols.parse_entry(e["control_url"])
-                         if e.get("control_url") else
-                         myprotocols.parse_entry(
-                             f"{e.get('host')}:{e.get('port')}"
-                             f"+{e.get('protocol')}"))
-                if entry:
-                    entry["sni"] = e.get("sni") or entry.get("sni")
-                    entry["name"] = e.get("name")
-                    if e.get("sni"):
-                        entry["tls_expected"] = True
-                    entries.append(entry)
+            entries = _saved_link_entries(saved)
             if not entries:
                 print(text(LANG, "myproto_none"))
                 return 2

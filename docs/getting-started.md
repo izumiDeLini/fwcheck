@@ -61,7 +61,7 @@ Personal:
 |---|---|---|
 | 1 | Quick scan | Ordinary user, about 1 minute: social, AI tools, everyday sites; short DNS/TLS checks; small download; plain-language summary |
 | 2 | Deep scan | Professional: every group, full matrices, control server |
-| 3 | My protocols | Deep test of your own endpoints: paste share links or `host:port+protocol`; per protocol — reachability, TLS/SNI staged death point, ≥12 MB sustained upload (real HTTP for a control server, labelled sustained-send otherwise), expert log with caps. Credentials never stored |
+| 3 | My protocols | Deep test of your own endpoints: paste config share links (links only); per protocol — reachability, TLS/SNI staged death point, ≥12 MB sustained upload (real HTTP for a control server, labelled sustained-send otherwise), expert log with caps. Credentials never stored |
 | 4 | Gaming check | Ready to play? Decisive pre-match verdict (READY / RISKY / DON'T QUEUE) from loss, jitter, p95 and stalls — see docs/gaming.md |
 | 5 | Manual test | Your own targets (domains, optional `:port`); staged DNS → TCP → TLS → HTTP per target |
 | 6 | Last results | Connection methods ranked best to worst, with 0–100 scores from real measurements |

@@ -4,7 +4,10 @@ Quick/Deep rank methods from generic evidence. This mode is the
 complement the maintainer asked for after a specialist's point that
 ping/SNI checks say little under the current firewall — upload and
 packet-count limits decide whether a config really works. The user
-adds their own endpoints (a share link, or host:port + protocol),
+adds their own endpoints as config share links only
+(host:port typing was removed: a typed endpoint carries no SNI,
+so REALITY transports failed their TLS probe for a reason that
+said nothing about the server — field lesson 2026-12-24),
 and each one gets a deep, per-protocol test:
 
 - DNS resolution, TCP connect samples (latency/loss) or UDP
@@ -104,6 +107,7 @@ def _entry(protocol, host, port, sni=None, security=None,
         "sni": sni or None, "security": security,
         "transport": transport, "tls_expected": tls_expected,
         "name": name or None, "control_url": control_url,
+        "from_link": True,
     }
 
 
@@ -116,35 +120,18 @@ def _is_ip(host):
 
 
 def parse_entry(raw):
-    """One user entry -> sanitized dict, or None when unusable.
+    """One config link -> sanitized dict, or None when unusable.
 
-    Accepts share links (vless://, trojan://, ss://, hysteria2://,
-    tuic://, vmess://, ssh://, ...), a control-server URL
-    (https://host:8443), and host:port with a protocol word in any
-    order ("grpc example.com:30131", "example.com:30131+grpc").
+    Links only: share links (vless://, trojan://, ss://,
+    hysteria2://, tuic://, vmess://, ssh://, vpn:// AmneziaWG,
+    ...), and a control-server URL (https://host:8443). A typed
+    host:port is refused — it carries no SNI, so the TLS probe
+    fails for a reason that says nothing about the server.
     Credentials in links are dropped here and never returned."""
     raw = (raw or "").strip()
-    if not raw:
+    if not raw or "://" not in raw:
         return None
-    if "://" in raw:
-        return _parse_link(raw)
-    # host:port + protocol word, separators: space, +, /
-    tokens = [t for t in re.split(r"[\s+/]+", raw) if t]
-    hostport = protocol = None
-    for tok in tokens:
-        proto = normalize_protocol(tok)
-        if proto and protocol is None and ":" not in tok:
-            protocol = proto
-        elif ":" in tok:
-            hostport = tok
-    if not hostport:
-        return None
-    host, _, port = hostport.rpartition(":")
-    host = host.strip("[]")
-    if not host or not port.isdigit() or not (0 < int(port) < 65536):
-        return None
-    return _entry(protocol or "reality", host, int(port),
-                  sni=None if _is_ip(host) else host)
+    return _parse_link(raw)
 
 
 def _parse_link(raw):
@@ -161,6 +148,13 @@ def _parse_link(raw):
                       control_url=base)
     if scheme == "vmess":
         return _parse_vmess(raw)
+    if scheme in ("vpn", "awg", "amneziawg"):
+        return _parse_awg(raw)
+    if scheme in ("wireguard", "wg"):
+        parsed = urllib.parse.urlparse(raw)
+        if not parsed.hostname:
+            return None
+        return _entry("wireguard", parsed.hostname, parsed.port or 51820)
     protocol = LINK_SCHEMES.get(scheme)
     if not protocol:
         return None
@@ -203,14 +197,42 @@ def _parse_vmess(raw):
                   security=security, name=obj.get("ps"))
 
 
+def _parse_awg(raw):
+    """AmneziaWG vpn:// link: base64url of a WireGuard-style conf.
+
+    Only the Endpoint host:port and the leading comment name are
+    read; keys in the conf are dropped and never returned."""
+    body = raw.split("://", 1)[1].split("#", 1)[0]
+    try:
+        padded = body + "=" * (-len(body) % 4)
+        conf = base64.urlsafe_b64decode(padded).decode("utf-8", "replace")
+    except Exception:
+        return None
+    endpoint = name = None
+    for line in conf.splitlines():
+        line = line.strip()
+        if line.startswith("#") and name is None:
+            name = line.lstrip("#").strip() or None
+        elif line.lower().startswith("endpoint"):
+            endpoint = line.split("=", 1)[1].strip()
+    if not endpoint or ":" not in endpoint:
+        return None
+    host, _, port = endpoint.rpartition(":")
+    host = host.strip("[]")
+    if not host or not port.isdigit() or not (0 < int(port) < 65536):
+        return None
+    return _entry("amneziawg", host, int(port), name=name)
+
+
+
 def parse_entries(text):
     """Comma/whitespace separated entries -> (entries, invalid)."""
     if isinstance(text, (list, tuple)):
         parts = list(text)
     else:
         parts = [p for p in re.split(r"[,\n;]+", text or "") if p.strip()]
-        # Links contain no spaces; host:port+protocol forms neither.
-        # A space-separated run of links also splits cleanly:
+        # Links contain no spaces, so a space-separated run of
+        # links also splits cleanly:
         if len(parts) == 1 and parts[0].count("://") > 1:
             parts = parts[0].split()
     entries, invalid = [], []

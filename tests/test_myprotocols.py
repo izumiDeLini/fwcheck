@@ -22,14 +22,25 @@ class TestParse(unittest.TestCase):
         self.assertTrue(e["tls_expected"])
         self.assertNotIn(SECRET, json.dumps(e))
 
-    def test_hostport_forms(self):
+    def test_hostport_refused(self):
+        # Link-only (2026-12-24): a typed host:port carries no SNI,
+        # so its TLS probe fails for no real reason.
         for raw in ("grpc example.com:30131", "example.com:30131+grpc",
-                    "example.com:30131/grpc"):
-            e = myprotocols.parse_entry(raw)
-            self.assertEqual((e["protocol"], e["port"]), ("grpc", 30131))
-        e = myprotocols.parse_entry("example.com:30132+ss")
-        self.assertEqual(e["protocol"], "shadowsocks")
-        self.assertEqual(e["transport"], "both")
+                    "example.com:30131/grpc", "example.com:30132+ss"):
+            self.assertIsNone(myprotocols.parse_entry(raw))
+
+    def test_amneziawg_vpn_link(self):
+        conf = ("# AmneziaWG\n[Interface]\nPrivateKey = SECRETKEY\n"
+                "[Peer]\nPublicKey = PEERKEY\n"
+                "Endpoint = example.com:30133\n")
+        link = "vpn://" + base64.urlsafe_b64encode(
+            conf.encode()).decode()
+        e = myprotocols.parse_entry(link)
+        self.assertEqual(e["protocol"], "amneziawg")
+        self.assertEqual((e["host"], e["port"]), ("example.com", 30133))
+        self.assertEqual(e["transport"], "udp")
+        self.assertNotIn("SECRETKEY", json.dumps(e))
+        self.assertNotIn("PEERKEY", json.dumps(e))
 
     def test_hysteria2_udp(self):
         e = myprotocols.parse_entry("hysteria2://pw@example.com:443#hy2")
@@ -53,7 +64,7 @@ class TestParse(unittest.TestCase):
 
     def test_invalid(self):
         entries, invalid = myprotocols.parse_entries(
-            "nonsense, example.com:notaport, grpc example.com:30131")
+            "nonsense, example.com:30131, vless://u@example.com:30131?type=grpc&security=reality&sni=www.amazon.com")
         self.assertEqual(len(entries), 1)
         self.assertEqual(len(invalid), 2)
 
@@ -74,7 +85,7 @@ class TestScoring(unittest.TestCase):
         self.assertGreaterEqual(myprotocols.UPLOAD_BYTES, 12 * 1024 * 1024)
 
     def test_tls_cap_75(self):
-        entry = myprotocols.parse_entry("grpc example.com:30131")
+        entry = myprotocols.parse_entry("vless://u@example.com:30131?type=grpc&security=reality&sni=www.amazon.com")
         ev = fake_evidence(staged={"steps": [
             {"step": "tls_handshake", "ok": True}], "died_at": None})
         score, cap, why, sub, status, reason = \
@@ -85,7 +96,7 @@ class TestScoring(unittest.TestCase):
         self.assertIn("12.0/12 MB", reason)
 
     def test_blocked_tcp(self):
-        entry = myprotocols.parse_entry("grpc example.com:30131")
+        entry = myprotocols.parse_entry("vless://u@example.com:30131?type=grpc&security=reality&sni=www.amazon.com")
         ev = fake_evidence(samples={"sent": 5, "ok": 0, "loss_pct": 100,
                                     "rtt_median_ms": None,
                                     "jitter_ms": None,
@@ -96,7 +107,7 @@ class TestScoring(unittest.TestCase):
         self.assertLessEqual(score, 10)
 
     def test_udp_silence_inconclusive_cap(self):
-        entry = myprotocols.parse_entry("hysteria2 example.com:443")
+        entry = myprotocols.parse_entry("hysteria2://pw@example.com:443")
         ev = fake_evidence(samples={"sent": 5, "ok": 0, "replies": 0,
                                     "loss_pct": 100, "rtt_median_ms": None,
                                     "jitter_ms": None, "errors": [],
@@ -107,7 +118,7 @@ class TestScoring(unittest.TestCase):
         self.assertIn("inconclusive", why + reason)
 
     def test_packet_limit_punished(self):
-        entry = myprotocols.parse_entry("grpc example.com:30131")
+        entry = myprotocols.parse_entry("vless://u@example.com:30131?type=grpc&security=reality&sni=www.amazon.com")
         ev = fake_evidence(staged={
             "steps": [{"step": "tls_handshake", "ok": True}],
             "died_at": "app_write_3", "error": "reset",

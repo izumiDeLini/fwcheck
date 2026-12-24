@@ -3,6 +3,16 @@
 All notable changes are documented here. Format: Keep a Changelog;
 versioning: Semantic Versioning.
 
+## [Unreleased]
+
+### Changed
+- My protocols is link-only: paste config share links (or a
+  control-server URL). Typed host:port entries are refused and
+  previously saved ones are dropped — they carry no SNI, so the
+  TLS probe failed for a reason that said nothing about the
+  server (field lesson 2026-12-24). AmneziaWG `vpn://` links are
+  now understood (endpoint only; keys never stored).
+
 ## [0.10.2] — 2026-12-24
 
 ### Fixed
