@@ -846,7 +846,4 @@ names, UDP alive with zero loss.
 
 [Unreleased]: https://github.com/izumiDeLini/fwcheck/compare/v0.11.2...HEAD
 [0.11.2]: https://github.com/izumiDeLini/fwcheck/compare/v0.11.1...v0.11.2
-[0.11.1]: https://github.com/izumiDeLini/fwcheck/compare/v0.11.0...v0.11.1
-[0.11.0]: https://github.com/izumiDeLini/fwcheck/compare/v0.10.3...v0.11.0
-[0.10.3]: https://github.com/izumiDeLini/fwcheck/compare/v0.9.4...v0.10.3
-[0.9.4]: https://github.com/izumiDeLini/fwcheck/releases/tag/v0.9.4
+[0.11.1]: https://github.com/izumiDeLini/fwcheck/releases/tag/v0.11.1
