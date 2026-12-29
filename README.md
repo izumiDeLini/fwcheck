@@ -100,7 +100,7 @@ which tests were skipped and why. (Tip: for the most complete test, run
 as admin — the raw-packet tests will be included; standard tests still
 run fully.)
 
-**Download without git:** from v0.11.0 on, every release on the
+**Download without git:** from v0.11.1 on, every release on the
 [Releases page](https://github.com/izumiDeLini/fwcheck/releases) has
 three files:
 
