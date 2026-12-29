@@ -1,0 +1,55 @@
+name: Release
+
+# Push a tag like v0.10.4 to publish a GitHub Release with:
+#   fwcheck.pyz                     single-file zipapp (python3 fwcheck.pyz)
+#   fwcheck-<tag>-source.zip        the tagged source tree
+#   SHA256SUMS                      checksums of both
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Tag matches fwcheck.__version__
+        run: |
+          version=$(python -c "import fwcheck; print(fwcheck.__version__)")
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match fwcheck.__version__ ${version}" >&2
+            exit 1
+          fi
+
+      - name: Compile and test
+        run: |
+          python -m compileall -q fwcheck fwcheck.py
+          python -m unittest discover -s tests
+
+      - name: Build source zip, zipapp and checksums
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix="fwcheck-${GITHUB_REF_NAME}/" \
+            -o "dist/fwcheck-${GITHUB_REF_NAME}-source.zip" HEAD
+          python tools/build_pyz.py -o dist/fwcheck.pyz --check
+          cd dist
+          sha256sum fwcheck.pyz "fwcheck-${GITHUB_REF_NAME}-source.zip" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attach to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/* --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/* \
+              --title "fwcheck ${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          fi

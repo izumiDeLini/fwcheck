@@ -1,0 +1,377 @@
+{
+  "schema": 1,
+  "tool": {
+    "name": "fwcheck",
+    "version": "0.4.0"
+  },
+  "created_at": "2026-12-06T21:34:51+01:00",
+  "environment": {
+    "os": "Linux",
+    "os_release": "7.0.0-44-generic",
+    "python": "3.12.3",
+    "admin": true
+  },
+  "mode": "whitelist-or-blackout",
+  "scores": {
+    "dns_health": 25,
+    "tls_freedom": 40,
+    "udp_liveness": 0,
+    "real_throughput": 100,
+    "bypass_capability": null
+  },
+  "results": {
+    "dns": {
+      "resolvers": {
+        "system": {
+          "youtube.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "instagram.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "x.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "telegram.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "example.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "wikipedia.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "www.google.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          }
+        },
+        "1.1.1.1": {
+          "youtube.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "instagram.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "x.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "telegram.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "example.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "wikipedia.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "www.google.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          }
+        },
+        "8.8.8.8": {
+          "youtube.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "instagram.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "x.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "telegram.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "example.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "wikipedia.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "www.google.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          }
+        },
+        "9.9.9.9": {
+          "youtube.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "instagram.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "x.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "telegram.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "example.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "wikipedia.org": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          },
+          "www.google.com": {
+            "ips": [],
+            "rtt_ms": null,
+            "error": "PermissionError",
+            "poisoned": false
+          }
+        }
+      },
+      "canary": {
+        "reference_resolver": "system",
+        "system_resolver_available": true,
+        "system_poisoned_domains": [],
+        "system_failed_domains": [
+          "youtube.com",
+          "instagram.com",
+          "x.com",
+          "telegram.org"
+        ],
+        "control_ok": false
+      },
+      "doh": {
+        "cloudflare": {
+          "ok": true,
+          "rtt_ms": 594.3,
+          "answers": [
+            "172.66.147.243",
+            "104.20.23.154"
+          ]
+        },
+        "google": {
+          "ok": true,
+          "rtt_ms": 265.9,
+          "answers": [
+            "172.66.147.243",
+            "104.20.23.154"
+          ]
+        }
+      },
+      "dot": {
+        "1.1.1.1": {
+          "ok": false,
+          "error": "SSLError"
+        },
+        "8.8.8.8": {
+          "ok": false,
+          "error": "SSLError"
+        }
+      }
+    },
+    "tls": {
+      "control": {
+        "ip": "1.1.1.1",
+        "port": 443
+      },
+      "probes": {
+        "one.one.one.one": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "allowed"
+        },
+        "www.cloudflare.com": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "allowed"
+        },
+        "youtube.com": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "blocked"
+        },
+        "instagram.com": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "blocked"
+        },
+        "x.com": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "blocked"
+        },
+        "telegram.org": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "blocked"
+        },
+        "<random>": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "random"
+        },
+        "<none>": {
+          "outcome": "tls_error",
+          "rtt_ms": null,
+          "error": "SSLError",
+          "kind": "none"
+        }
+      },
+      "summary": {
+        "allowed_ok": false,
+        "blocked_ok": 0,
+        "blocked_reset": 0,
+        "blocked_timeout": 0,
+        "random_outcome": "tls_error",
+        "none_outcome": "tls_error"
+      }
+    },
+    "perf": {
+      "download": {
+        "requested_bytes": 2000000,
+        "received_bytes": 2000000,
+        "complete": true,
+        "duration_s": 1.2,
+        "mbps": 13.333,
+        "max_gap_s": 0.08,
+        "stalled": false,
+        "per_second_bytes": [
+          1572864,
+          427136
+        ],
+        "error": null
+      },
+      "upload": {
+        "sent_bytes": 300000,
+        "duration_s": 0.48,
+        "mbps": 5.0,
+        "error": null
+      }
+    },
+    "udp": {
+      "stun": {
+        "stun.l.google.com:19302": {
+          "ok": false,
+          "error": "PermissionError"
+        },
+        "stun.cloudflare.com:3478": {
+          "ok": false,
+          "error": "PermissionError"
+        }
+      },
+      "quic": {
+        "1.1.1.1": {
+          "responded": false,
+          "error": "PermissionError"
+        },
+        "8.8.8.8": {
+          "responded": false,
+          "error": "PermissionError"
+        }
+      },
+      "summary": {
+        "stun_ok": 0,
+        "stun_total": 2,
+        "quic_responded": false,
+        "quic_vn_confirmed": false
+      }
+    }
+  },
+  "recipes": {
+    "recommendations": [
+      {
+        "id": "dns-tunnel",
+        "priority": 1,
+        "confidence": "untested",
+        "reasons": [
+          "allowlist/outage mode: ordinary transports are not expected to work"
+        ],
+        "params": {},
+        "notes": [
+          "emergency channel only; validate before relying on it"
+        ]
+      }
+    ],
+    "advisories": [
+      "Allowlist-grade filtering detected. All other recommendations are untested on this network."
+    ]
+  }
+}

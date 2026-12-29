@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  # Branch pushes are covered by their pull request; running on both
+  # doubled every run and every failure email.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # A newer push to the same PR/branch cancels the older, now stale run.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.python-version }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Python 3.9 is not offered for the current Ubuntu runner image,
+          # so test the oldest supported version on Ubuntu 22.04.
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.11"
+            os: ubuntu-latest
+          - python-version: "3.12"
+            os: ubuntu-latest
+          - python-version: "3.12"
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Compile all sources
+        run: python -m compileall -q fwcheck fwcheck.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: i18n base table sanity
+        shell: bash
+        run: |
+          python - <<'EOF'
+          import json
+          en = json.load(open('fwcheck/i18n/en.json', encoding='utf-8'))
+          assert 'main_1' in en and 'app_title' in en
+          print("i18n base ok:", len(en), "keys")
+          EOF
+
+  # GitHub's hosted macOS runners are often short of capacity: jobs sat
+  # queued for 15 minutes, then GitHub cancelled them and marked the whole
+  # run failed (2026-12-27 and again 2026-12-28), even with
+  # continue-on-error. macOS therefore runs only on demand
+  # (workflow_dispatch) until runner capacity recovers; restore the
+  # push-to-main condition then.
+  test-macos:
+    name: test (3.12, macos-latest)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile all sources
+        run: python -m compileall -q fwcheck fwcheck.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
